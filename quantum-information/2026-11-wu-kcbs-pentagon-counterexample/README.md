@@ -32,16 +32,18 @@ This kernel-verifies `wu_conj2_counterexample_dim10_rank3` and `disproof_wu_conj
 - `lake-manifest.json`
 - `lakefile.toml`
 - `lean-toolchain`
+- `main.pdf`
 - `main.tex`
 - `refs.bib`
 - `verify_counterexample.py`
 
 ## Build PDF
 
-Upload `main.tex` and `refs.bib` to Overleaf, or compile locally:
+Upload `main.tex` and `refs.bib` to Overleaf, or compile locally with `tectonic` (or `pdflatex`):
 
 ```bash
-pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
+tectonic main.tex
+# or: pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 ```
 
 ## Author
