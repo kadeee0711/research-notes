@@ -3,12 +3,16 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{conjecture}[theorem]{Conjecture}
-\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\theoremstyle{plain}
+\newtheorem*{wuconjecture}{Conjecture (Wu~\cite{wu2026measurement}, Conjecture~2)}
 
 \newcommand{\CC}{\mathbb{C}}
 \newcommand{\RR}{\mathbb{R}}
@@ -20,7 +24,7 @@
 
 \title{A Rank-3 Counterexample in Dimension 10 to the Pentagon\\Measurement-Order Contextuality Conjecture}
 \author{yinghuochong \\ \texttt{yinghuochongyyy@gmail.com}}
-\date{\today}
+\date{November 27, 2026}
 
 \begin{document}
 \maketitle
@@ -47,40 +51,42 @@ Recently, Wu~\cite{wu2026measurement} investigated quantitative upper bounds on 
   \qquad
   \TV(p, q) := \frac{1}{2}\sum_{x} |p_x - q_x|.
 \]
-Writing $A = I_d - 2P$ and $B = I_d - 2Q$ for the associated Hermitian involutions, Theorem~1 (\texttt{thm:binary}) of Ref.~\cite{wu2026measurement} establishes via Jordan's two-projections lemma that in every finite dimension $d$,
+Writing $A = I_d - 2P$ and $B = I_d - 2Q$ for the associated Hermitian involutions, Theorem~1 of Ref.~\cite{wu2026measurement} establishes via Jordan's two-projections lemma that in every finite dimension $d$,
 \begin{equation}\label{eq:order-score}
   \cT(P, Q) = \frac{1}{4}\|[A, B]\|_\infty = \|[P, Q]\|_\infty,
 \end{equation}
 where $\|\cdot\|_\infty$ denotes the operator (spectral) norm.
 
-For rank-$1$ projectors on $\CC^3$ and direct sums thereof, Wu proved (\cite{wu2026measurement}, Theorem~\texttt{thm:kcbs}) that the KCBS violation is bounded by the largest product of order scores along two crossing chords of the pentagon, with equality $\sqrt{5} - 2 = (\sqrt{\sqrt{5}-2})^2 \approx 0.236068$ at the symmetric qutrit KCBS pentagon, and conjectured the same inequality for projectors of arbitrary rank in every dimension:
+For rank-$1$ projectors on $\CC^3$ and direct sums thereof, Wu proved (Ref.~\cite{wu2026measurement}, Theorem~10) that the KCBS violation is bounded by the largest product of order scores along two crossing chords of the pentagon, with equality $\sqrt{5} - 2 = (\sqrt{\sqrt{5}-2})^2 \approx 0.236068$ at the symmetric qutrit KCBS pentagon, and conjectured the same inequality for projectors of arbitrary rank in every dimension:
 
-\begin{conjecture}[Pentagon Bound; Wu~\cite{wu2026measurement}, Conjecture~2 (\texttt{conj:kcbs})]\label{conj:wu}
+\begin{wuconjecture}\label{conj:wu}
 For all finite dimensions $d$ and all orthogonal projectors $P_1, \dots, P_5 \in M_d(\CC)$ of arbitrary rank satisfying $P_i = P_i^\dagger = P_i^2$ and $P_i P_{i+1} = 0$ ($i \in \ZZ_5$),
 \begin{equation}\label{eq:pentagon-bound}
   \lambda_{\max}\!\left(\sum_{i=1}^5 P_i\right) - 2
   \le \max_{i \in \ZZ_5} \cT(P_i, P_{i+2})\,\cT(P_{i+1}, P_{i+3}).
 \end{equation}
-\end{conjecture}
+\end{wuconjecture}
 
-Local numerical searches reported in Ref.~\cite{wu2026measurement} around embedded KCBS configurations (including rank-$3$ projectors in $d = 9$) yielded left-to-right ratios at most $0.9998$, leaving Conjecture~\ref{conj:wu} open beyond rank-$1$ qutrit direct sums.
+Local numerical searches reported in Ref.~\cite{wu2026measurement} around embedded KCBS configurations (including rank-$3$ projectors in $d = 9$) yielded left-to-right ratios at most $0.9998$, leaving Wu's Conjecture~2 open beyond rank-$1$ qutrit direct sums.
 
-In this note, we show that Conjecture~\ref{conj:wu} fails in its unrestricted arbitrary-rank form when $(d, \mathrm{rank}) = (10, 3)$.
+In this note, we show that Wu's Conjecture~2 fails in its unrestricted arbitrary-rank form when $(d, \mathrm{rank}) = (10, 3)$.
 
-\begin{theorem}[Disproof of Conjecture~\ref{conj:wu} at $(d, \mathrm{rank}) = (10, 3)$]\label{thm:main}
+\begin{theorem}[Disproof of Wu's Conjecture~2 at $(d, \mathrm{rank}) = (10, 3)$]\label{thm:main}
 There exist five real symmetric orthogonal projectors $P_1, P_2, P_3, P_4, P_5 \in M_{10}(\QQ) \subset M_{10}(\CC)$, each of rank $3$, satisfying $P_i^\top = P_i = P_i^2$ and cyclic orthogonality $P_i P_{i+1} = 0$ for all $i \in \ZZ_5$, such that
 \begin{align}
   \lambda_{\max}\!\left(\sum_{i=1}^5 P_i\right) - 2
-  &\ge \frac{1219044808849439666722671039556257507907}{8712748682420021531629885493864655349635}
-  \approx 0.1399150662, \label{eq:lhs-lb}\\[4pt]
+  &\ge \frac{1219044808849439666722671039556257507907}{8712748682420021531629885493864655349635} \nonumber \\
+  &\approx 0.1399150662, \label{eq:lhs-lb}\\[4pt]
   \max_{i \in \ZZ_5} \cT(P_i, P_{i+2})\,\cT(P_{i+1}, P_{i+3})
   &\le \frac{34221}{250000}
   = 0.136884, \label{eq:rhs-ub}
 \end{align}
-and hence Conjecture~\ref{conj:wu} is violated by at least the exact rational margin
+and hence Wu's Conjecture~2 (inequality~\eqref{eq:pentagon-bound}) is violated by at least the exact rational margin
 \begin{equation}\label{eq:exact-violation}
-  V := \frac{1320445910252871969352289680704401251378133}{435637434121001076581494274693232767481750000}
-  \approx +0.0030310662 > 0.
+  \begin{aligned}
+    V &:= \frac{1320445910252871969352289680704401251378133}{435637434121001076581494274693232767481750000} \\
+      &\approx +0.0030310662 > 0.
+  \end{aligned}
 \end{equation}
 \end{theorem}
 
@@ -88,7 +94,7 @@ By zero-padding $P_i \mapsto P_i \oplus 0_{d-10}$, the same construction immedia
 
 \section{Explicit Integer-Lattice Construction}
 
-Because $\RR^{10} \subset \CC^{10}$ and a real symmetric matrix satisfies $P_i^\dagger = P_i^\top = P_i$, a purely real rational counterexample rigorously falsifies the complex statement of Conjecture~\ref{conj:wu}. We specify each rank-$3$ projector $P_i \in M_{10}(\QQ)$ via a full-column-rank integer spanning matrix $B_i \in \ZZ^{10 \times 3}$ through the standard orthogonal projection formula
+Because $\RR^{10} \subset \CC^{10}$ and a real symmetric matrix satisfies $P_i^\dagger = P_i^\top = P_i$, a purely real rational counterexample rigorously falsifies the complex statement of Wu's Conjecture~2. We specify each rank-$3$ projector $P_i \in M_{10}(\QQ)$ via a full-column-rank integer spanning matrix $B_i \in \ZZ^{10 \times 3}$ through the standard orthogonal projection formula
 \begin{equation}\label{eq:proj-formula}
   P_i = B_i \bigl(B_i^\top B_i\bigr)^{-1} B_i^\top \qquad (i = 1, \dots, 5).
 \end{equation}
@@ -109,17 +115,18 @@ In the standard basis $\{e_1, \dots, e_{10}\}$ of $\RR^{10}$, fix $P_1$ and $P_2
 \end{equation}
 so $B_1^\top B_2 = 0$. Next, define $B_3, B_5 \in \ZZ^{10 \times 3}$ of maximum entry height $19$ supported outside $\{4,5,6\}$ and $\{1,2,3\}$, respectively:
 \begin{equation}\label{eq:B3-B5}
-  B_3^\top = \begin{pmatrix}
-     7 & 12 & 14 & 0 & 0 & 0 & -10 &  -4 &  11 & -2 \\
-    13 &  3 &  4 & 0 & 0 & 0 &   9 &   4 &  -2 & 17 \\
-     3 &  8 &  2 & 0 & 0 & 0 & -13 &   5 & -19 &  1
-  \end{pmatrix},
-  \quad
-  B_5^\top = \begin{pmatrix}
-    0 & 0 & 0 &  3 & -14 & 2 &  10 & -13 & -12 & -1 \\
-    0 & 0 & 0 & 13 &  -9 & 1 &   0 &   9 &  -1 & 17 \\
-    0 & 0 & 0 &  3 & -13 & 7 &  -3 &  -6 &  19 & -4
-  \end{pmatrix}.
+  \begin{aligned}
+    B_3^\top &= \begin{pmatrix}
+       7 & 12 & 14 & 0 & 0 & 0 & -10 &  -4 &  11 & -2 \\
+      13 &  3 &  4 & 0 & 0 & 0 &   9 &   4 &  -2 & 17 \\
+       3 &  8 &  2 & 0 & 0 & 0 & -13 &   5 & -19 &  1
+    \end{pmatrix}, \\[6pt]
+    B_5^\top &= \begin{pmatrix}
+      0 & 0 & 0 &  3 & -14 & 2 &  10 & -13 & -12 & -1 \\
+      0 & 0 & 0 & 13 &  -9 & 1 &   0 &   9 &  -1 & 17 \\
+      0 & 0 & 0 &  3 & -13 & 7 &  -3 &  -6 &  19 & -4
+    \end{pmatrix}.
+  \end{aligned}
 \end{equation}
 By support disjointness, $B_2^\top B_3 = 0$ and $B_5^\top B_1 = 0$ hold identically. Finally, the joint orthogonal complement $\ker(B_3^\top) \cap \ker(B_5^\top) \subset \QQ^{10}$ has dimension $4$ and is parametrized freely by coordinates $(x_7, x_8, x_9, x_{10})$. Choosing on those four coordinates the height-$11$ integer matrix
 \[
@@ -154,7 +161,7 @@ Direct integer arithmetic gives $\det(B_i^\top B_i) > 0$ for each $i \in \{1,\do
   \det(B_3^\top B_3) = 231007345,\quad
   \det(B_5^\top B_5) = 249409955,
 \]
-and $\det(B_4^\top B_4) = 52113247544206186857 > 0$. Therefore each $3 \times 3$ Gram matrix $G_i = B_i^\top B_i$ is invertible over $\QQ$, and $P_i = B_i G_i^{-1} B_i^\top \in M_{10}(\QQ)$ satisfies $P_i^\top = P_i$, $P_i^2 = B_i G_i^{-1} (B_i^\top B_i) G_i^{-1} B_i^\top = P_i$, and $\mathrm{rank}(P_i) = \Tr(P_i) = \Tr(I_3) = 3$. Moreover, exact integer matrix multiplication verifies $B_i^\top B_{i+1} = 0_{3 \times 3}$ for all $i \in \ZZ_5$ (including $B_5^\top B_1 = 0_{3 \times 3}$), whence
+and $\det(B_4^\top B_4) = 52113247544206186857 > 0$. Therefore each $3 \times 3$ Gram matrix $G_i = B_i^\top B_i$ is invertible over $\QQ$, so $P_i = B_i G_i^{-1} B_i^\top \in M_{10}(\QQ)$ satisfies symmetry $P_i^\top = P_i$, idempotence $P_i^2 = B_i G_i^{-1} G_i G_i^{-1} B_i^\top = P_i$, and $\mathrm{rank}(P_i) = \Tr(P_i) = \Tr(I_3) = 3$. Moreover, exact integer matrix multiplication verifies $B_i^\top B_{i+1} = 0_{3 \times 3}$ for all $i \in \ZZ_5$ (including $B_5^\top B_1 = 0_{3 \times 3}$), whence
 \[
   P_i P_{i+1} = B_i G_i^{-1} \bigl(B_i^\top B_{i+1}\bigr) G_{i+1}^{-1} B_{i+1}^\top = 0_{10 \times 10}
   \qquad (\forall i \in \ZZ_5).
@@ -173,9 +180,11 @@ By the variational characterization of the largest eigenvalue of a real symmetri
 \]
 which yields Eq.~\eqref{eq:lhs-lb}:
 \[
-  \lambda_{\max}(S) - 2 \ge L - 2
-  = \frac{1219044808849439666722671039556257507907}{8712748682420021531629885493864655349635}
-  \approx 0.1399150662.
+  \begin{aligned}
+    \lambda_{\max}(S) - 2 \ge L - 2
+    &= \frac{1219044808849439666722671039556257507907}{8712748682420021531629885493864655349635} \\
+    &\approx 0.1399150662.
+  \end{aligned}
 \]
 
 \emph{Step 3 (Exact PSD upper bounds on chord commutator norms).}
@@ -207,17 +216,19 @@ whose maximum is $U_{\mathrm{rhs}} := \max_{i \in \ZZ_5} t_i t_{i+1} = t_1 t_2 =
 
 \begin{table}[t]
 \centering
-\caption{Comparison between the exact rational certificate bounds used in the proof of Theorem~\ref{thm:main} and the numerical true operator-norm values of the same rank-$3$, $d=10$ projectors $P_1,\dots,P_5$.}\label{tab:cert-vs-true}
+\caption{Comparison between the exact rational certificate bounds used in the proof of Theorem~\ref{thm:main} and the numerical true operator-norm values for the same rank-$3$, $d=10$ projectors $P_1,\dots,P_5$ (here $S := \sum_{i=1}^5 P_i$, $\cT_i := \cT(P_i, P_{i+2})$, $\mathrm{LHS} := \lambda_{\max}(S)-2$, $\mathrm{RHS} := \max_{i \in \ZZ_5}\cT_i\cT_{i+1}$, and LB/UB denote certified lower/upper bounds).}\label{tab:cert-vs-true}
 \medskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcc@{}}
 \toprule
-Quantity & Exact rational certificate & Numerical true spectral value \\
+Quantity & Exact rational certificate & Numerical spectral value \\
 \midrule
-Pentagon excess & $L - 2 \approx 0.13991507$ (lower bound) & $\lambda_{\max}(\sum_{i=1}^5 P_i) - 2 \approx 0.13995741$ \\
-Chord bounds / norms $(i=1,\dots,5)$ & $t_i = (0.374, 0.366, 0.3725, 0.366, 0.3645)$ & $\cT_i \approx (0.37394, 0.36585, 0.37233, 0.36552, 0.36442)$ \\
-Crossing-chord RHS & $U_{\mathrm{rhs}} = \frac{34221}{250000} = 0.136884$ (upper bound) & $\max_{i \in \ZZ_5} \cT_i \cT_{i+1} \approx 0.13680614$ \\
-Additive violation & $V = (L-2) - U_{\mathrm{rhs}} \approx +0.00303107$ & $(\lambda_{\max} - 2) - \max_i \cT_i \cT_{i+1} \approx +0.00315127$ \\
-LHS-to-RHS ratio & $(L - 2)/U_{\mathrm{rhs}} \approx 1.02214332$ (lower bound) & $(\lambda_{\max} - 2)/\max_i \cT_i \cT_{i+1} \approx 1.02303456$ \\
+Pentagon excess & $L - 2 \approx 0.13991507$ (LB) & $\lambda_{\max}(S) - 2 \approx 0.13995741$ \\
+Chord scores ($t_i$ vs.\ $\cT_i$) & $(0.374, 0.366, 0.3725, 0.366, 0.3645)$ & $(0.37394, 0.36585, 0.37233, 0.36552, 0.36442)$ \\
+Crossing-chord RHS & $U_{\mathrm{rhs}} = \frac{34221}{250000} = 0.136884$ (UB) & $\max_i \cT_i \cT_{i+1} \approx 0.13680614$ \\
+Additive violation & $V = (L-2) - U_{\mathrm{rhs}} \approx +0.00303107$ & $\mathrm{LHS} - \mathrm{RHS} \approx +0.00315127$ \\
+LHS-to-RHS ratio & $(L - 2)/U_{\mathrm{rhs}} \approx 1.02214332$ (LB) & $\mathrm{LHS}/\mathrm{RHS} \approx 1.02303456$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -226,20 +237,24 @@ LHS-to-RHS ratio & $(L - 2)/U_{\mathrm{rhs}} \approx 1.02214332$ (lower bound) &
 As summarized in Table~\ref{tab:cert-vs-true}, one should distinguish two slightly different ratios associated with this counterexample. Dividing the rational Rayleigh lower bound $L - 2$ by the certified rational upper bound $U_{\mathrm{rhs}} = \max_{i \in \ZZ_5} t_i t_{i+1}$ gives the rigorous rational lower bound $(L - 2)/U_{\mathrm{rhs}} \approx 1.02214$ ($\approx 1.0221$). Evaluating the exact eigenvalues of $S$ and $-K_i^2$ numerically gives $\lambda_{\max}(S) - 2 \approx 0.139957$ and $\max_{i \in \ZZ_5} \cT(P_i, P_{i+2})\,\cT(P_{i+1}, P_{i+3}) \approx 0.136806$, corresponding to a true operator-norm ratio of $\approx 1.02303$ ($\approx 1.023$) and a true additive gap of $\approx 0.00315$.
 \end{remark}
 
-\paragraph{Standalone reproducibility.}
-A self-contained, zero-dependency Python~3 verification script (\texttt{verify\_counterexample.py}, using only \texttt{fractions.Fraction} from the standard library) accompanies this note. Starting solely from the integer matrices $B_1,\dots,B_5$ in Eqs.~\eqref{eq:B1-B2}--\eqref{eq:B4}, the witness vector $v$ in Eq.~\eqref{eq:witness-v}, and the rational vector $t$ in Eq.~\eqref{eq:t-bounds}, it constructs $P_1,\dots,P_5$ via Eq.~\eqref{eq:proj-formula} and verifies all projector premises, cyclic orthogonality, pivoted $LDL^\top$ positive-semidefiniteness of $M_1,\dots,M_5$, and the exact fraction $V$ in Eq.~\eqref{eq:exact-violation} in less than $0.1$~seconds. In addition, an accompanying Lean~4~/~Mathlib formalization (\texttt{VerifyCounterexample.lean}, Lean~4.36.0) kernel-verifies Theorem~\ref{thm:main} and \texttt{disproof\_wu\_conj2 : $\neg$ WuPentagonBound} over $\CC^{10}$ using only the standard Lean axioms.
+\paragraph{Standalone reproducibility and formal verification.}
+All verification artifacts are publicly archived online:\footnote{\url{https://github.com/kadeee0711/research-notes/tree/main/quantum-information/2026-11-wu-kcbs-pentagon-counterexample}}
+\begin{itemize}
+  \item \textbf{Exact rational Python script} (\nolinkurl{verify_counterexample.py}): zero external dependencies (using only \nolinkurl{fractions.Fraction} from the Python~3 standard library). Starting solely from $B_1,\dots,B_5$ in Eqs.~\eqref{eq:B1-B2}--\eqref{eq:B4}, $v$ in Eq.~\eqref{eq:witness-v}, and $t$ in Eq.~\eqref{eq:t-bounds}, it reconstructs $P_1,\dots,P_5$ via Eq.~\eqref{eq:proj-formula} and verifies all projector premises, cyclic orthogonality, pivoted $LDL^\top$ positive-semidefiniteness of $M_1,\dots,M_5$, and the exact fraction $V$ in Eq.~\eqref{eq:exact-violation} in under $0.1$~seconds.
+  \item \textbf{Lean~4~/~Mathlib formalization} (\nolinkurl{VerifyCounterexample.lean}, Lean~4.36.0): formalizes Wu's Conjecture~2 directly in its commutator operator-norm form (\nolinkurl{WuPentagonBound}, obtained via Wu's Theorem~1 identity~\eqref{eq:order-score} rather than formalizing L\"uders-instrument total-variation optimization from scratch). Its top-level theorems \nolinkurl{wu_conj2_counterexample_dim10_rank3} and \nolinkurl{disproof_wu_conj2} ($\neg\,\text{\nolinkurl{WuPentagonBound}}$) kernel-verify the existence of five rank-$3$ orthogonal projectors in $\mathrm{Matrix}(\mathrm{Fin}\,10, \mathrm{Fin}\,10, \CC)$ achieving the exact margin $V$, backed by the internal real-rational construction \nolinkurl{WuKcbsCounterexample.P} and separate bound lemmas \nolinkurl{P_lhs_lower_bound} and \nolinkurl{P_rhs_upper_bound}, with zero \nolinkurl{sorry} and standard Lean axioms only (\nolinkurl{propext}, \nolinkurl{Classical.choice}, \nolinkurl{Quot.sound}).
+\end{itemize}
 
 \section{Scope, Limitations, and Open Questions}
 
 We emphasize the exact scope of Theorem~\ref{thm:main} so as not to overclaim beyond what the certificate establishes:
 \begin{enumerate}
-  \item \textbf{Unaffected proved results:} Theorem~\texttt{thm:kcbs} of Wu~\cite{wu2026measurement}---which proves the pentagon bound~\eqref{eq:pentagon-bound} for rank-$1$ projectors on $\CC^3$ and arbitrary direct sums thereof---is completely unaffected. Likewise, other results and conjectures in Ref.~\cite{wu2026measurement} (such as Theorem~1 and the qubit Jensen--Shannon monotonicity problem in \S II.C) are distinct from Conjecture~\ref{conj:wu}.
+  \item \textbf{Unaffected proved results:} Theorem~10 of Wu~\cite{wu2026measurement}, which proves the pentagon bound~\eqref{eq:pentagon-bound} for rank-$1$ projectors on $\CC^3$ and arbitrary direct sums thereof, is completely unaffected. Likewise, other results and conjectures in Ref.~\cite{wu2026measurement} (such as Theorem~1 and the qubit Jensen--Shannon monotonicity problem in \S II.C) are distinct from Wu's Conjecture~2.
   \item \textbf{Rank-$1$ regime remains open:} Theorem~\ref{thm:main} relies crucially on rank-$3$ principal-angle splitting ($r_i = 3$). Whether the pentagon bound~\eqref{eq:pentagon-bound} holds for \emph{rank-$1$ projectors} in all dimensions $d \ge 4$ (equivalently $d \in \{4, 5\}$, since five rank-$1$ ranges span a subspace of dimension at most $5$) remains open.
   \item \textbf{Dimensions $4 \le d \le 9$ remain open:} Our counterexample acts on $\RR^{10} \subset \CC^{10}$ with uniform ranks $(3,3,3,3,3)$ (and extends to $d > 10$ by zero-padding). Whether any counterexample exists in dimensions $4 \le d \le 9$---including rank-$2$ projectors in $d \in \{6, 7, 8\}$ or rank-$3$ projectors in $d = 9$---remains unresolved.
   \item \textbf{Sharp constant for arbitrary rank:} Whether the pentagon bound~\eqref{eq:pentagon-bound} holds up to some multiplicative constant $C$, i.e.\ $\lambda_{\max}(\sum_{i=1}^5 P_i) - 2 \le C \max_{i \in \ZZ_5} \cT(P_i, P_{i+2})\,\cT(P_{i+1}, P_{i+3})$ for all orthogonal projectors with $P_i P_{i+1} = 0$ (with $C$ universal or depending on $(d, r)$), and if so what the optimal constant is, remains open; Theorem~\ref{thm:main} shows that any such constant must satisfy $C > 1.02214$ (numerically $C \gtrsim 1.02303$).
 \end{enumerate}
 
-\bibliographystyle{unsrt}
+\bibliographystyle{unsrtnat}
 \bibliography{refs}
 
 \end{document}
