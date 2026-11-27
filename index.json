@@ -1,0 +1,15 @@
+[
+  {
+    "date": "2026-11-27",
+    "domain": "quantum-information",
+    "slug": "2026-11-wu-kcbs-pentagon-counterexample",
+    "rel_path": "quantum-information/2026-11-wu-kcbs-pentagon-counterexample",
+    "title": "A Rank-3 Counterexample in Dimension 10 to the Pentagon Measurement-Order Contextuality Conjecture",
+    "source": "arXiv:2611.24604",
+    "outcome": "Counterexample",
+    "verified_scripts": [
+      "verify_counterexample.py"
+    ],
+    "published_at": "2026-11-27T04:29:57+00:00"
+  }
+]
