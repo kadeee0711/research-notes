@@ -7,7 +7,7 @@ Every entry in this repository includes standalone exact verification scripts (a
 
 | Date | Domain | Title | Source | Outcome | Verification |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 2026-11-27 | `quantum-information` | [A Rank-3 Counterexample in Dimension 10 to the Pentagon Measurement-Order Contextuality Conjecture](./quantum-information/2026-11-wu-kcbs-pentagon-counterexample/) | `arXiv:2611.24604` | Counterexample | `verify_counterexample.py` |
+| 2026-11-27 | `quantum-information` | [A Rank-3 Counterexample in Dimension 10 to the Pentagon Measurement-Order Contextuality Conjecture](./quantum-information/2026-11-wu-kcbs-pentagon-counterexample/) | `arXiv:2611.24604` | Counterexample | `verify_counterexample.py`, `VerifyCounterexample.lean` |
 
 ## By Domain
 

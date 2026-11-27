@@ -16,3 +16,6 @@ __pycache__/
 *.out
 *.synctex.gz
 *.toc
+
+# Lean 4
+.lake/

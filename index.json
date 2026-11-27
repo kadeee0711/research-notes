@@ -8,7 +8,8 @@
     "source": "arXiv:2611.24604",
     "outcome": "Counterexample",
     "verified_scripts": [
-      "verify_counterexample.py"
+      "verify_counterexample.py",
+      "VerifyCounterexample.lean"
     ],
     "published_at": "2026-11-27T04:29:57+00:00"
   }

@@ -9,13 +9,29 @@ Wu (arXiv:2611.24604v1, Conjecture~2) recently conjectured that for any five ort
 
 ## Independent Verification
 
+### Exact Rational Verification (Python 3, zero external dependencies)
+
 ```bash
 python3 verify_counterexample.py
 ```
 
+### Formal Machine-Checked Proof (Lean 4 `v4.36.0` + Mathlib)
+
+Requires [elan](https://github.com/leanprover/elan) (which selects `leanprover/lean4:v4.36.0` from `lean-toolchain`):
+
+```bash
+lake exe cache get && lake build
+```
+
+This kernel-verifies `wu_conj2_counterexample_dim10_rank3` and `disproof_wu_conj2 : ¬ WuPentagonBound` over $\mathbb{C}^{10}$ with zero `sorry` and standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
+
 ## Files
 
 - `README.md`
+- `VerifyCounterexample.lean`
+- `lake-manifest.json`
+- `lakefile.toml`
+- `lean-toolchain`
 - `main.tex`
 - `refs.bib`
 - `verify_counterexample.py`
