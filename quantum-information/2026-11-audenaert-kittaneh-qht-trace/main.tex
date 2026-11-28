@@ -1,0 +1,405 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\theoremstyle{plain}
+\newtheorem*{akconjecture}{Conjecture (Audenaert and Kittaneh~\cite{audenaert2017problems}, Section~8.3, eq.~(47))}
+
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rk}{rank}
+
+\title{Proof of the Audenaert--Kittaneh Multi-Matrix Trace Inequality\\with Sharp Universal Constant $c = 1$}
+\author{yinghuochong \\ \texttt{yinghuochongyyy@gmail.com}}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Section~8.3, equation~(47) of their survey on open problems in matrix and operator inequalities (\emph{Banach Center Publications} \textbf{112}, 2017, pp.~15--31; arXiv:1201.5232v3), Audenaert and Kittaneh conjectured that for every integer $m \ge 3$ and any $m$ positive semidefinite matrices $A_1, \dots, A_m \in M_d(\CC)$,
+\[
+  \sum_{j=1}^m \Tr(A_j) - \Tr\!\sqrt{\sum_{j=1}^m A_j^2}
+  \;\le\;
+  c \sum_{1 \le j < k \le m} \Bigl(\Tr(A_j + A_k) - \|A_j - A_k\|_1\Bigr)
+\]
+holds with a universal constant $c > 0$ independent of $m$ and $d$, and explicitly conjectured $c = 1$. We prove this inequality in full generality for all $m \ge 2$, $d \ge 1$, and all positive semidefinite complex matrices $A_1, \dots, A_m \in M_d(\CC)$ with the conjectured constant $c = 1$. The proof is purely algebraic, requiring neither operator calculus nor semidefinite programming duality: we introduce the pairwise spectral harmonic-mean overlap functional $Q(A_1, \dots, A_m)$, combine the pairwise Helstrom harmonic-mean bound $Q \le R$ with a spectral rank-$1$ Gram reduction, and establish an exact weighted Lyapunov sum-of-squares identity on the Gram matrix showing $L \le Q$. We further prove on paper that equality holds if and only if $A_j A_k = 0$ for all $j < k$, and that $c = 1$ is asymptotically sharp across dimension and cardinality via the regular $d$-simplex ($m = d + 1$), which achieves $L / R = \bigl(d + \sqrt{d^2 - 1}\bigr) / \bigl((d + 1) + \sqrt{d(d + 1)}\bigr) = 1 - \frac{3}{4d} + O(d^{-2}) \to 1$ as $d \to \infty$. The universal inequality $L \le R$ ($c = 1$) for all $m \ge 3$ and $d \ge 2$ is formally machine-checked in Lean~4.36.0 with Mathlib (zero \nolinkurl{sorry}, standard axioms only), and all identities, equality cases, and sharpness witnesses are independently verified by a standalone Python suite.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+In multiple quantum state discrimination~\cite{helstrom1969quantum,barnum2002reversing,tyson2009estimates,audenaert2014upper}, an observer receives one of $m$ quantum states $\rho_1, \dots, \rho_m$ on $\CC^d$ prepared with prior probabilities $p_1, \dots, p_m > 0$ ($\sum_{j=1}^m p_j = 1$) and seeks a positive operator-valued measure (POVM) $\{M_j\}_{j=1}^m$ ($\sum_{j=1}^m M_j = I_d$, $M_j \succeq 0$) minimizing the average error probability
+\[
+  \operatorname{Err}^\star(A_1, \dots, A_m)
+  := \min_{\{M_j\}_{j=1}^m} \left(\sum_{j=1}^m \Tr(A_j) - \sum_{j=1}^m \Tr(A_j M_j)\right),
+\]
+where $A_j := p_j \rho_j \succeq 0$ are the weighted state operators. For $m = 2$, Helstrom's theorem~\cite{helstrom1969quantum} gives the exact closed form
+\[
+  \operatorname{Err}^\star(A_1, A_2)
+  = \frac{1}{2}\Bigl(\Tr(A_1 + A_2) - \|A_1 - A_2\|_1\Bigr),
+\]
+where $\|X\|_1 := \Tr\sqrt{X^\dagger X}$ denotes the trace norm. For $m \ge 3$, no closed-form expression for $\operatorname{Err}^\star(A_1, \dots, A_m)$ exists, motivating explicit operator-algebraic lower and upper bounds in terms of matrix square roots and pairwise Helstrom errors~\cite{barnum2002reversing,tyson2009estimates,audenaert2014upper}.
+
+On the lower-bound side, Tyson~\cite{tyson2009estimates} (see also Audenaert and Mosonyi~\cite{audenaert2014upper}, equation~(44)) showed that the multi-matrix square-root functional
+\begin{equation}\label{eq:def-L}
+  L(A_1, \dots, A_m)
+  := \sum_{j=1}^m \Tr(A_j) - \Tr\!\sqrt{\sum_{j=1}^m A_j^2}
+\end{equation}
+satisfies $\frac{1}{2} L(A_1, \dots, A_m) \le \operatorname{Err}^\star(A_1, \dots, A_m)$ for all $A_1, \dots, A_m \succeq 0$. On the upper-bound side, summing the unnormalized pairwise Helstrom error terms defines
+\begin{equation}\label{eq:def-R}
+  R(A_1, \dots, A_m)
+  := \sum_{1 \le j < k \le m} R_2(A_j, A_k),
+  \qquad
+  R_2(A, B) := \Tr(A + B) - \|A - B\|_1.
+\end{equation}
+While other matrix-inequality problems posed in the survey of Audenaert and Kittaneh~\cite{audenaert2017problems}---such as the multi-operator Clarkson inequality in Section~8.1~\cite{zhang2024proof}---have subsequently been settled, the multi-matrix quantum hypothesis testing trace inequality in Section~8.3 has remained open:
+
+\begin{akconjecture}
+For every $m \ge 3$ and any $m$ positive semidefinite matrices $A_1, \dots, A_m \in M_d(\CC)$, there exists a constant $c > 0$, independent of $d$ and $m$, such that
+\begin{equation}\label{eq:ak-47}
+  \Tr\!\sqrt{\sum_{j=1}^m A_j^2} - \sum_{j=1}^m \Tr(A_j)
+  \;\ge\;
+  c \sum_{1 \le j < k \le m} \Bigl(\|A_j - A_k\|_1 - \Tr(A_j + A_k)\Bigr),
+\end{equation}
+or equivalently $L(A_1, \dots, A_m) \le c\, R(A_1, \dots, A_m)$, with explicit conjectured value $c = 1$.
+\end{akconjecture}
+
+Note that both $L(A_1, \dots, A_m) \ge 0$ and $R_2(A_j, A_k) \ge 0$ hold for all $A_j \succeq 0$, and for $m = 2$ one has $L(A_1, A_2) \le \frac{1}{2} R_2(A_1, A_2)$ via $2\operatorname{Err}^\star(A_1, A_2) = R_2(A_1, A_2) \ge L(A_1, A_2)$. For $m \ge 3$, however, the naive union bound $\operatorname{Err}^\star(A_1, \dots, A_m) \le \sum_{j < k} 2\operatorname{Err}^\star(A_j, A_k) = R(A_1, \dots, A_m)$ only yields $\frac{1}{2} L \le R$, i.e.\ $c = 2$. Likewise, recent breakthroughs of Cheng and Liu~\cite{cheng2026multiple} and Lee and Lami~\cite{lee2026sharp} established the sharp pretty-good-measurement (PGM) pairwise bound $\operatorname{Err}_m^{\mathrm{pg}}(A_1, \dots, A_m) \le 4 \sum_{j < k} \operatorname{Err}^\star(A_j, A_k) = 2 R(A_1, \dots, A_m)$ (resolving Conjecture~2.3 of Audenaert and Mosonyi~\cite{audenaert2014upper}); yet even though $L(A) \le \operatorname{Err}_m^{\mathrm{pg}}(A)$, the ratio $L(A) / \operatorname{Err}_m^{\mathrm{pg}}(A)$ equals $(m - \sqrt{m}) / (m - 1) \to 1$ on $m$ identical operators (exceeding $1/2$ already at $m = 5$), so no upper bound on $\operatorname{Err}_m^{\mathrm{pg}}(A)$ can prove~\eqref{eq:ak-47} with $c = 1$.
+
+In this note we prove the Audenaert--Kittaneh conjecture~\eqref{eq:ak-47} directly with the conjectured constant $c = 1$, characterize all equality cases, and establish asymptotic sharpness of $c = 1$.
+
+\begin{theorem}[Main Inequality and Equality Characterization]\label{thm:main}
+Let $m \ge 2$ and $d \ge 1$ be integers, and let $A_1, \dots, A_m \in M_d(\CC)$ be Hermitian positive semidefinite matrices ($A_j = A_j^\dagger \succeq 0$). Then
+\begin{equation}\label{eq:main-ineq}
+  \sum_{j=1}^m \Tr(A_j) - \Tr\!\sqrt{\sum_{j=1}^m A_j^2}
+  \;\le\;
+  \sum_{1 \le j < k \le m} \Bigl(\Tr(A_j + A_k) - \|A_j - A_k\|_1\Bigr).
+\end{equation}
+Moreover, equality holds in~\eqref{eq:main-ineq} if and only if $A_j A_k = 0$ for all $1 \le j < k \le m$.
+\end{theorem}
+
+\begin{theorem}[Asymptotic Sharpness of $c = 1$]\label{thm:sharpness}
+For every integer $d \ge 2$, let $u_1, \dots, u_{d+1} \in \RR^d \subset \CC^d$ be unit vectors forming the vertices of a regular $d$-simplex ($\langle u_j, u_k \rangle = -1/d$ for $j \ne k$), and set $m = d + 1$ and $A_j = u_j u_j^\dagger \in M_d(\CC)$. Then $R(A_1, \dots, A_{d+1}) > 0$ and
+\begin{equation}\label{eq:simplex-ratio}
+  \frac{L(A_1, \dots, A_{d+1})}{R(A_1, \dots, A_{d+1})}
+  = \frac{d + \sqrt{d^2 - 1}}{(d + 1) + \sqrt{d(d + 1)}}
+  = 1 - \frac{3}{4d} + O(d^{-2})
+  \;\xrightarrow{d \to \infty}\; 1.
+\end{equation}
+Consequently,
+\[
+  \sup_{m \ge 3,\, d \ge 2} \; \sup_{\substack{A_1, \dots, A_m \in M_d(\CC) \\ A_j \succeq 0,\, R(A) > 0}}
+  \frac{L(A_1, \dots, A_m)}{R(A_1, \dots, A_m)} = 1,
+\]
+so $c = 1$ is the smallest universal constant for which~\eqref{eq:ak-47} holds across all $(m, d)$.
+\end{theorem}
+
+\paragraph{Proof architecture and relation to prior work.}
+Throughout, $\langle u, v \rangle := \sum_{i=1}^d \overline{u_i} v_i$ denotes the standard inner product on $\CC^d$, and $\sqrt{H}$ denotes the unique positive semidefinite square root of $H \succeq 0$. Our proof bridges $L$ and $R$ via the \emph{pairwise spectral harmonic-mean overlap}: for $A, B \in M_d(\CC)$ with spectral decompositions $A = \sum_{\alpha=1}^d \lambda_\alpha e_\alpha e_\alpha^\dagger$ and $B = \sum_{\beta=1}^d \mu_\beta f_\beta f_\beta^\dagger$ ($\lambda_\alpha, \mu_\beta \ge 0$), define
+\begin{equation}\label{eq:def-Q}
+  Q_2(A, B)
+  := 2 \sum_{\substack{\alpha:\,\lambda_\alpha > 0 \\ \beta:\,\mu_\beta > 0}}
+     \frac{\lambda_\alpha \mu_\beta}{\lambda_\alpha + \mu_\beta}\,
+     |\langle e_\alpha, f_\beta \rangle|^2,
+  \qquad
+  Q(A_1, \dots, A_m) := \sum_{1 \le j < k \le m} Q_2(A_j, A_k).
+\end{equation}
+Notice that $Q_2(A, B)$ is independent of the choice of orthonormal eigenbases on degenerate eigenspaces (indeed, grouping equal positive eigenvalues expresses $Q_2(A, B)$ purely via spectral projections, or equivalently $Q_2(A, B) = 2 \int_0^\infty \Tr(A e^{-tA} B e^{-tB})\,dt$, though our proof uses no integration).
+
+The inequality chain $L(A) \le Q(A) \le R(A)$ splits into two parts:
+\begin{enumerate}
+  \item \emph{Pairwise Helstrom bound $Q_2(A, B) \le R_2(A, B)$ (Section~\ref{sec:pairwise}, Lemmas~\ref{lem:helstrom}--\ref{lem:harmonic}):} Combining the Helstrom negative-eigenspace projection identity with an elementary scalar sum-of-squares yields $Q_2(A, B) \le R_2(A, B)$. This pairwise inequality is equivalent to the unweighted spectral harmonic-mean lower bound on two-state Helstrom error proved in Proposition~B.1 of Cheng and Liu~\cite{cheng2026multiple} and Proposition~2 of Lee and Lami~\cite{lee2026sharp}; we include its short self-contained sum-of-squares proof as formalized in our Lean~4 development.
+  \item \emph{Gram reduction and weighted Lyapunov sum-of-squares $L(A) \le Q(A)$ (Section~\ref{sec:lyapunov}, Lemmas~\ref{lem:gram}--\ref{lem:lyapunov}):} Factoring $\sum_{j=1}^m A_j^2 = W W^\dagger$ across all strictly positive eigenpairs reduces $L(A)$ to $\Tr(D_1) - \Tr(\sqrt{G})$ for the $N \times N$ Gram matrix $G = W^\dagger W$ with diagonal $D_1^2 = \diag(a_1^2, \dots, a_N^2)$, while $Q(A)$ becomes the inverse-Lyapunov quadratic form
+  \[
+    \sum_{p,q=1}^N \frac{|E_{pq}|^2}{a_p a_q (a_p + a_q)}
+  \]
+  of the off-diagonal part $E = G - D_1^2$. Our core new ingredient, Lemma~\ref{lem:lyapunov}, establishes an exact three-term algebraic decomposition of this quadratic form into $\Tr(D_1) - \Tr(\sqrt{G})$ plus two manifestly nonnegative sum-of-squares remainders.
+\end{enumerate}
+
+\section{Pairwise Helstrom Projection and Harmonic-Mean Bound}\label{sec:pairwise}
+
+\begin{lemma}[Helstrom Projection Identity]\label{lem:helstrom}
+Let $A, B \in M_d(\CC)$ be Hermitian positive semidefinite matrices. Let $A - B = \sum_{r=1}^d \gamma_r w_r w_r^\dagger$ ($\gamma_r \in \RR$) be an orthonormal spectral decomposition of the Hermitian matrix $A - B$, and let
+\[
+  P_- := \sum_{r:\,\gamma_r < 0} w_r w_r^\dagger
+\]
+be the orthogonal projection onto the strictly negative eigenspace of $A - B$. Then $P_- = P_-^\dagger = P_-^2$ and
+\begin{equation}\label{eq:helstrom-id}
+  R_2(A, B) = \Tr(A + B) - \|A - B\|_1 = 2\Bigl(\Tr(P_- A) + \Tr\bigl((I_d - P_-) B\bigr)\Bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $P_+ := I_d - P_- = \sum_{r:\,\gamma_r \ge 0} w_r w_r^\dagger$. By orthonormality of $\{w_1, \dots, w_d\}$, both $P_-$ and $P_+$ are Hermitian idempotents satisfying $P_+ + P_- = I_d$. Moreover, $(A - B)^\dagger (A - B) = (A - B)^2 = \sum_{r=1}^d \gamma_r^2 w_r w_r^\dagger$, whose unique positive semidefinite square root is $|A - B| = \sum_{r=1}^d |\gamma_r|\, w_r w_r^\dagger$. On the other hand,
+\[
+  (P_+ - P_-)(A - B)
+  = \sum_{r:\,\gamma_r \ge 0} \gamma_r w_r w_r^\dagger + \sum_{r:\,\gamma_r < 0} (-\gamma_r) w_r w_r^\dagger
+  = \sum_{r=1}^d |\gamma_r|\, w_r w_r^\dagger = |A - B|.
+\]
+Using the noncommutative ring identity
+\[
+  (A + B) - (I_d - 2 P_-)(A - B)
+  = (P_+ + P_-)(A + B) - (P_+ - P_-)(A - B)
+  = 2\bigl(P_- A + (I_d - P_-) B\bigr)
+\]
+and taking real traces yields~\eqref{eq:helstrom-id}.
+\end{proof}
+
+\begin{lemma}[Pairwise Harmonic-Mean Bound; cf.~\cite{cheng2026multiple,lee2026sharp}]\label{lem:harmonic}
+Let $A, B \in M_d(\CC)$ be Hermitian positive semidefinite with orthonormal spectral decompositions $A = \sum_{\alpha=1}^d \lambda_\alpha e_\alpha e_\alpha^\dagger$ and $B = \sum_{\beta=1}^d \mu_\beta f_\beta f_\beta^\dagger$ ($\lambda_\alpha, \mu_\beta \ge 0$). For every orthogonal projection $P = P^\dagger = P^2 \in M_d(\CC)$, setting $M_{\alpha\beta} := \langle e_\alpha, P f_\beta \rangle$ and $N_{\alpha\beta} := \langle e_\alpha, (I_d - P) f_\beta \rangle$, one has
+\begin{align}
+  2\Bigl(\Tr(P A) + \Tr\bigl((I_d - P) B\bigr)\Bigr) - Q_2(A, B)
+  &= 2 \sum_{\substack{\lambda_\alpha > 0 \\ \mu_\beta > 0}}
+     \frac{|\lambda_\alpha M_{\alpha\beta} - \mu_\beta N_{\alpha\beta}|^2}{\lambda_\alpha + \mu_\beta}
+   + 2 \sum_{\substack{\lambda_\alpha > 0 \\ \mu_\beta = 0}} \lambda_\alpha |M_{\alpha\beta}|^2 \nonumber\\
+  &\quad + 2 \sum_{\substack{\lambda_\alpha = 0 \\ \mu_\beta > 0}} \mu_\beta |N_{\alpha\beta}|^2 \;\ge\; 0.\label{eq:l2-sos}
+\end{align}
+In particular, choosing $P = P_-$ from Lemma~\ref{lem:helstrom} gives $Q_2(A, B) \le R_2(A, B)$.
+\end{lemma}
+
+\begin{proof}
+Because $\{e_\alpha\}_{\alpha=1}^d$ and $\{f_\beta\}_{\beta=1}^d$ are orthonormal bases and $P, I_d - P$ are Hermitian idempotents, Parseval's identity gives
+\[
+  \sum_{\beta=1}^d |M_{\alpha\beta}|^2
+  = \sum_{\beta=1}^d \langle e_\alpha, P f_\beta \rangle \langle P f_\beta, e_\alpha \rangle
+  = \langle e_\alpha, P^\dagger P e_\alpha \rangle = \langle e_\alpha, P e_\alpha \rangle,
+\]
+and similarly $\sum_{\alpha=1}^d |N_{\alpha\beta}|^2 = \langle f_\beta, (I_d - P) f_\beta \rangle$. Summing against $\lambda_\alpha$ and $\mu_\beta$ yields
+\[
+  \Tr(P A) + \Tr\bigl((I_d - P) B\bigr)
+  = \sum_{\alpha=1}^d \sum_{\beta=1}^d \bigl(\lambda_\alpha |M_{\alpha\beta}|^2 + \mu_\beta |N_{\alpha\beta}|^2\bigr).
+\]
+For every $(\alpha, \beta)$, we have $M_{\alpha\beta} + N_{\alpha\beta} = \langle e_\alpha, f_\beta \rangle$. Whenever $\lambda_\alpha > 0$ and $\mu_\beta > 0$, expanding the complex modulus squared gives
+\[
+  (\lambda_\alpha + \mu_\beta)\bigl(\lambda_\alpha |M_{\alpha\beta}|^2 + \mu_\beta |N_{\alpha\beta}|^2\bigr)
+  - \lambda_\alpha \mu_\beta |M_{\alpha\beta} + N_{\alpha\beta}|^2
+  = |\lambda_\alpha M_{\alpha\beta} - \mu_\beta N_{\alpha\beta}|^2.
+\]
+Dividing by $\lambda_\alpha + \mu_\beta > 0$, partitioning the $(\alpha, \beta)$ sum into the four sign regimes of $(\lambda_\alpha, \mu_\beta)$, and multiplying by $2$ gives~\eqref{eq:l2-sos}. Combining~\eqref{eq:l2-sos} with Lemma~\ref{lem:helstrom} yields $Q_2(A, B) \le R_2(A, B)$.
+\end{proof}
+
+\section{Spectral Rank-1 Gram Reduction and Weighted Lyapunov SOS}\label{sec:lyapunov}
+
+\begin{lemma}[Spectral Rank-$1$ Gram Reduction]\label{lem:gram}
+Let $A_1, \dots, A_m \in M_d(\CC)$ be Hermitian positive semidefinite with orthonormal spectral decompositions $A_j = \sum_{\alpha=1}^d \lambda_{j,\alpha} e_{j,\alpha} e_{j,\alpha}^\dagger$ ($\lambda_{j,\alpha} \ge 0$). Let
+\[
+  \mathcal{I}_+ := \bigl\{(j, \alpha) \in \{1, \dots, m\} \times \{1, \dots, d\} : \lambda_{j,\alpha} > 0\bigr\},
+  \qquad N := |\mathcal{I}_+|.
+\]
+If $N = 0$, then $A_1 = \dots = A_m = 0$ and $L(A) = Q(A) = R(A) = 0$. If $N \ge 1$, enumerate $\mathcal{I}_+ = \{(j_p, \alpha_p)\}_{p=1}^N$, set $a_p := \lambda_{j_p, \alpha_p} > 0$ and $u_p := e_{j_p, \alpha_p} \in \CC^d$, and form the $d \times N$ matrix $W := [a_1 u_1, \dots, a_N u_N] \in \CC^{d \times N}$, the Gram matrix $G := W^\dagger W \in M_N(\CC)$, the positive diagonal matrix $D_1 := \diag(a_1, \dots, a_N)$, and $E := G - D_1^2$. Then:
+\begin{enumerate}
+  \item $W W^\dagger = \sum_{j=1}^m A_j^2$, $\Tr\sqrt{W W^\dagger} = \Tr\sqrt{W^\dagger W}$, and
+  \begin{equation}\label{eq:L-gram}
+    L(A_1, \dots, A_m) = \Tr(D_1) - \Tr(\sqrt{G}).
+  \end{equation}
+  \item $G_{pp} = a_p^2$ for all $p$, $E_{pq} = 0$ whenever $j_p = j_q$, and
+  \begin{equation}\label{eq:Q-gram}
+    \sum_{p,q=1}^N \frac{|E_{pq}|^2}{a_p a_q (a_p + a_q)}
+    = \sum_{1 \le j < k \le m} Q_2(A_j, A_k) = Q(A_1, \dots, A_m).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For each $j$, orthonormality of $\{e_{j,\alpha}\}_{\alpha=1}^d$ implies $A_j^2 = \sum_{\alpha:\,\lambda_{j,\alpha} > 0} \lambda_{j,\alpha}^2 e_{j,\alpha} e_{j,\alpha}^\dagger$. Summing over $j = 1, \dots, m$ gives $\sum_{j=1}^m A_j^2 = \sum_{p=1}^N a_p^2 u_p u_p^\dagger = W W^\dagger$. To see algebraically that $\Tr\sqrt{W W^\dagger} = \Tr\sqrt{W^\dagger W}$ without singular value decomposition, embed $W$ into the $(d + N) \times (d + N)$ block matrix
+\[
+  \widetilde{W} := \begin{pmatrix} 0 & W \\ 0 & 0 \end{pmatrix} \in M_{d+N}(\CC),
+  \quad\text{so}\quad
+  \widetilde{W}\widetilde{W}^\dagger = \begin{pmatrix} W W^\dagger & 0 \\ 0 & 0 \end{pmatrix},
+  \quad
+  \widetilde{W}^\dagger\widetilde{W} = \begin{pmatrix} 0 & 0 \\ 0 & W^\dagger W \end{pmatrix}.
+\]
+Because any two square matrices $X, Y \in M_{d+N}(\CC)$ share the same characteristic polynomial $\det(t I - X Y) = \det(t I - Y X)$, the Hermitian positive semidefinite matrices $\widetilde{W}\widetilde{W}^\dagger$ and $\widetilde{W}^\dagger\widetilde{W}$ have identical eigenvalues (including multiplicities). Hence
+\[
+  \Tr\sqrt{W W^\dagger}
+  = \Tr\sqrt{\widetilde{W}\widetilde{W}^\dagger}
+  = \Tr\sqrt{\widetilde{W}^\dagger\widetilde{W}}
+  = \Tr\sqrt{W^\dagger W} = \Tr(\sqrt{G}).
+\]
+Since $\sum_{j=1}^m \Tr(A_j) = \sum_{p=1}^N a_p = \Tr(D_1)$, equation~\eqref{eq:L-gram} follows.
+
+For part~2, $G_{pq} = a_p a_q \langle u_p, u_q \rangle$. When $p = q$, $\|u_p\|_2 = 1$ gives $G_{pp} = a_p^2$, so $E_{pp} = 0$. When $p \ne q$ and $j_p = j_q$, we have $\alpha_p \ne \alpha_q$ and $\langle e_{j_p, \alpha_p}, e_{j_p, \alpha_q} \rangle = 0$, so $E_{pq} = G_{pq} = 0$. When $j_p \ne j_q$, $E_{pq} = a_p a_q \langle u_p, u_q \rangle$, whence
+\[
+  \frac{|E_{pq}|^2}{a_p a_q (a_p + a_q)}
+  = \frac{a_p a_q}{a_p + a_q}\, |\langle u_p, u_q \rangle|^2.
+\]
+Grouping the ordered pairs $(p, q)$ with $j_p \ne j_q$ by $\{j_p, j_q\} = \{j, k\}$ ($j < k$) and using symmetry $|\langle u_p, u_q \rangle|^2 = |\langle u_q, u_p \rangle|^2$ produces the factor of $2$ in~\eqref{eq:def-Q} and establishes~\eqref{eq:Q-gram}.
+\end{proof}
+
+\begin{lemma}[Weighted Lyapunov Sum-of-Squares Identity]\label{lem:lyapunov}
+Let $N \ge 1$ and $D_1 = \diag(a_1, \dots, a_N)$ with $a_p > 0$ for each $p$, and let $G \in M_N(\CC)$ be positive semidefinite with $G_{pp} = a_p^2$ for all $p = 1, \dots, N$. Set
+\[
+  S := \sqrt{G} \succeq 0, \qquad
+  \Delta := S - D_1, \qquad
+  E := G - D_1^2, \qquad
+  A := D_1^{-1/2} S D_1^{-1/2} \succeq 0.
+\]
+Then the following exact identity holds:
+\begin{equation}\label{eq:lyapunov-sos}
+  \sum_{p,q=1}^N \frac{|E_{pq}|^2}{a_p a_q (a_p + a_q)}
+  = \bigl(\Tr(D_1) - \Tr(S)\bigr)
+  + \bigl\|A^{1/2}(A - I_N) D_1^{1/2}\bigr\|_F^2
+  + \frac{1}{4}\sum_{p,q=1}^N \frac{|(S\Delta + \Delta S)_{pq}|^2}{a_p a_q (a_p + a_q)}.
+\end{equation}
+In particular, $\Tr(D_1) - \Tr(S) \le \sum_{p,q=1}^N \frac{|E_{pq}|^2}{a_p a_q (a_p + a_q)}$, with equality if and only if $E = 0$.
+\end{lemma}
+
+\begin{proof}
+Since $S^2 = G$ and $\Delta = S - D_1$, direct expansion gives the symmetrized Lyapunov factorization
+\[
+  2 E = 2(S^2 - D_1^2) = (D_1 \Delta + \Delta D_1) + (S \Delta + \Delta S).
+\]
+Set $M_S := S \Delta + \Delta S$. Because $S$ and $D_1$ are Hermitian, both $\Delta$ and $M_S$ are Hermitian, and entrywise
+\[
+  E_{pq} = \frac{1}{2}\bigl((a_p + a_q)\Delta_{pq} + (M_S)_{pq}\bigr).
+\]
+Expanding $|E_{pq}|^2 = \frac{1}{4}(a_p + a_q)^2 |\Delta_{pq}|^2 + \frac{1}{2}(a_p + a_q)\operatorname{Re}(\overline{\Delta_{pq}}(M_S)_{pq}) + \frac{1}{4}|(M_S)_{pq}|^2$ and dividing by $a_p a_q (a_p + a_q) > 0$ splits the left-hand side of~\eqref{eq:lyapunov-sos} into three sums $T_1 + T_2 + T_3$:
+\begin{align*}
+  T_1 &:= \sum_{p,q=1}^N \frac{(a_p + a_q)|\Delta_{pq}|^2}{4 a_p a_q}, &
+  T_2 &:= \sum_{p,q=1}^N \frac{\operatorname{Re}\bigl(\overline{\Delta_{pq}}(M_S)_{pq}\bigr)}{2 a_p a_q}, &
+  T_3 &:= \frac{1}{4}\sum_{p,q=1}^N \frac{|(M_S)_{pq}|^2}{a_p a_q (a_p + a_q)}.
+\end{align*}
+
+\emph{Evaluation of $T_1$:} For each $p$, since $S = S^\dagger$ and $(S^2)_{pp} = G_{pp} = a_p^2$, we have $\sum_{q=1}^N |S_{pq}|^2 = a_p^2$ and $S_{pp} \in \RR$. Hence
+\[
+  \sum_{q=1}^N |\Delta_{pq}|^2
+  = |S_{pp} - a_p|^2 + \sum_{q \ne p} |S_{pq}|^2
+  = \sum_{q=1}^N |S_{pq}|^2 + a_p^2 - 2 a_p S_{pp}
+  = 2 a_p (a_p - S_{pp}).
+\]
+Using $\frac{a_p + a_q}{4 a_p a_q} = \frac{1}{4 a_q} + \frac{1}{4 a_p}$ and Hermitian symmetry $|\Delta_{qp}|^2 = |\Delta_{pq}|^2$, we obtain
+\[
+  T_1
+  = 2 \sum_{p=1}^N \frac{1}{4 a_p} \sum_{q=1}^N |\Delta_{pq}|^2
+  = \sum_{p=1}^N (a_p - S_{pp})
+  = \Tr(D_1) - \Tr(S).
+\]
+
+\emph{Evaluation of $T_2$:} Because $\Delta_{qp} = \overline{\Delta_{pq}}$ and $D_1^{-1} = \diag(a_1^{-1}, \dots, a_N^{-1})$, we have
+\[
+  T_2 = \frac{1}{2}\operatorname{Re}\Tr\bigl(D_1^{-1} \Delta D_1^{-1} M_S\bigr)
+  = \frac{1}{2}\operatorname{Re}\Tr\bigl(D_1^{-1} \Delta D_1^{-1} (S \Delta + \Delta S)\bigr).
+\]
+Substituting $S = D_1^{1/2} A D_1^{1/2}$ and $\Delta = D_1^{1/2} (A - I_N) D_1^{1/2}$, cyclicity of trace together with $D_1^{1/2} D_1^{-1} D_1^{1/2} = I_N$ gives
+\begin{align*}
+  \Tr\bigl(D_1^{-1} \Delta D_1^{-1} S \Delta\bigr)
+  &= \Tr\bigl(D_1^{-1/2} (A - I_N) A (A - I_N) D_1^{3/2}\bigr)
+   = \Tr\bigl((A - I_N) A (A - I_N) D_1\bigr), \\
+  \Tr\bigl(D_1^{-1} \Delta D_1^{-1} \Delta S\bigr)
+  &= \Tr\bigl(D_1^{-1/2} (A - I_N)^2 D_1 A D_1^{1/2}\bigr) \\
+  &= \Tr\bigl(A (A - I_N)^2 D_1\bigr)
+   = \Tr\bigl((A - I_N) A (A - I_N) D_1\bigr),
+\end{align*}
+where the last equality uses $(A - I_N) A = A (A - I_N)$. Setting $K := (A - I_N) D_1^{1/2}$, we have $K^\dagger A K = D_1^{1/2}(A - I_N) A (A - I_N) D_1^{1/2} \succeq 0$ because $A \succeq 0$. By cyclicity of trace,
+\[
+  T_2 = \operatorname{Re}\Tr(K^\dagger A K) = \Tr(K^\dagger A K) = \bigl\|A^{1/2}(A - I_N) D_1^{1/2}\bigr\|_F^2 \ge 0.
+\]
+Combining $T_1, T_2, T_3$ proves~\eqref{eq:lyapunov-sos}.
+
+Finally, if equality $\Tr(D_1) - \Tr(S) = \sum_{p,q} \frac{|E_{pq}|^2}{a_p a_q (a_p + a_q)}$ holds, then $T_2 = 0$ and $T_3 = 0$. From $T_2 = 0$ we get $A^{1/2}(A - I_N) D_1^{1/2} = 0$; since $D_1^{1/2}$ is invertible, multiplying on the right by $D_1^{-1/2}$ and on the left by $A^{1/2}$ yields $A(A - I_N) = 0$, i.e.\ $A^2 = A$. Meanwhile, $(G - D_1^2)_{pp} = 0$ implies $\Tr(D_1^{-1}(S^2 - D_1^2)) = 0$, which rearranges via $S = D_1^{1/2} A D_1^{1/2}$ to $\Tr(D_1 A^2) = \Tr(D_1)$. Substituting $A^2 = A$ gives $\Tr\bigl(D_1^{1/2}(I_N - A)D_1^{1/2}\bigr) = 0$. Because $A = A^\dagger = A^2$ is an orthogonal projection, $I_N - A \succeq 0$, so $D_1^{1/2}(I_N - A)D_1^{1/2} = 0$ and hence $A = I_N$, $S = D_1$, and $E = S^2 - D_1^2 = 0$. Conversely, $E = 0$ gives $G = D_1^2$, $S = D_1$, and $0 = 0$.
+\end{proof}
+
+\section{Proofs of Theorems~\ref{thm:main} and~\ref{thm:sharpness}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If $A_1 = \dots = A_m = 0$, both sides of~\eqref{eq:main-ineq} vanish and $A_j A_k = 0$ trivially. Otherwise $N \ge 1$ in Lemma~\ref{lem:gram}, and chaining Lemmas~\ref{lem:gram}, \ref{lem:lyapunov}, \ref{lem:harmonic}, and~\ref{lem:helstrom} gives
+\begin{align*}
+  L(A_1, \dots, A_m)
+  &= \Tr(D_1) - \Tr(\sqrt{G})
+   \le \sum_{p,q=1}^N \frac{|E_{pq}|^2}{a_p a_q (a_p + a_q)} \\
+  &= \sum_{1 \le j < k \le m} Q_2(A_j, A_k)
+   \le \sum_{1 \le j < k \le m} R_2(A_j, A_k)
+   = R(A_1, \dots, A_m).
+\end{align*}
+If equality $L(A) = R(A)$ holds, then equality holds in Lemma~\ref{lem:lyapunov}, forcing $E = 0$. By Lemma~\ref{lem:gram}, for every $j \ne k$ and all positive eigenpairs $\lambda_{j,\alpha} > 0$, $\lambda_{k,\beta} > 0$, we have $0 = E_{pq} = \lambda_{j,\alpha}\lambda_{k,\beta} \langle e_{j,\alpha}, e_{k,\beta} \rangle$, hence $\langle e_{j,\alpha}, e_{k,\beta} \rangle = 0$ and therefore $A_j A_k = 0$. Conversely, if $A_j A_k = 0$ for all $j < k$, then $\{A_j\}_{j=1}^m$ have mutually orthogonal ranges, so $\sqrt{\sum_j A_j^2} = \sum_j A_j$ ($L(A) = 0$) and $\|A_j - A_k\|_1 = \Tr(A_j + A_k)$ ($R(A) = 0$).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharpness}]
+Let $u_1, \dots, u_{d+1} \in \RR^d$ be unit vectors with $\langle u_j, u_k \rangle = -1/d$ for $j \ne k$ (realized, e.g., by normalizing the columns of the orthogonal projection of $I_{d+1}$ onto $\mathbf{1}_{d+1}^\perp$), and set $A_j = u_j u_j^\dagger$ ($m = d + 1$). Each $A_j$ has a single positive eigenvalue $a_j = 1$. In Lemma~\ref{lem:gram}, $N = d + 1$, $D_1 = I_{d+1}$, and the $(d + 1) \times (d + 1)$ Gram matrix is
+\[
+  G = \frac{d + 1}{d}\, I_{d+1} - \frac{1}{d}\, \mathbf{1}_{d+1}\mathbf{1}_{d+1}^\top,
+\]
+whose eigenvalues are $0$ (with multiplicity $1$, on $\RR\mathbf{1}_{d+1}$) and $\frac{d+1}{d}$ (with multiplicity $d$, on $\mathbf{1}_{d+1}^\perp$). Therefore $\Tr(\sqrt{G}) = d \sqrt{(d+1)/d} = \sqrt{d(d+1)}$, giving
+\[
+  L(A_1, \dots, A_{d+1})
+  = (d + 1) - \sqrt{d(d + 1)}
+  = \frac{d + 1}{(d + 1) + \sqrt{d(d + 1)}}.
+\]
+For each of the $\binom{d+1}{2} = \frac{d(d+1)}{2}$ pairs $j < k$, $A_j - A_k = u_j u_j^\dagger - u_k u_k^\dagger$ has nonzero eigenvalues $\pm\sqrt{1 - |\langle u_j, u_k \rangle|^2} = \pm\sqrt{1 - 1/d^2}$, so $\|A_j - A_k\|_1 = 2\sqrt{1 - 1/d^2}$ and $R_2(A_j, A_k) = 2\bigl(1 - \sqrt{1 - 1/d^2}\bigr) > 0$. Summing over all $\frac{d(d+1)}{2}$ pairs yields
+\[
+  R(A_1, \dots, A_{d+1})
+  = (d + 1)\bigl(d - \sqrt{d^2 - 1}\bigr)
+  = \frac{d + 1}{d + \sqrt{d^2 - 1}} > 0
+\]
+(and $Q(A_1, \dots, A_{d+1}) = \frac{d+1}{2d}$). Taking the ratio gives~\eqref{eq:simplex-ratio}:
+\[
+  \frac{L(A_1, \dots, A_{d+1})}{R(A_1, \dots, A_{d+1})}
+  = \frac{d + \sqrt{d^2 - 1}}{(d + 1) + \sqrt{d(d + 1)}}
+  = \frac{2d - \frac{1}{2d} + O(d^{-3})}{2d + \frac{3}{2} - \frac{1}{8d} + O(d^{-2})}
+  = 1 - \frac{3}{4d} + O(d^{-2}) \xrightarrow{d \to \infty} 1.
+\]
+Combined with the upper bound $L / R \le 1$ from Theorem~\ref{thm:main}, the global supremum equals $1$.
+\end{proof}
+
+\begin{remark}[Geometric Origin of Simplex Sharpness]\label{rem:simplex-geometry}
+In Lemma~\ref{lem:lyapunov} with $D_1 = I_N$, the deficit is $L = \frac{1}{2}\Tr\bigl((A - I_N)^2\bigr)$ while the first remainder is $T_2 = \Tr\bigl(A(A - I_N)^2\bigr)$. Considered on the spectrum of $A = \sqrt{G}$, the polynomial $t(t - 1)^2$ vanishes at \emph{both} $t = 0$ and $t = 1$, whereas $\frac{1}{2}(t - 1)^2$ evaluates to $\frac{1}{2}$ at $t = 0$. The regular $d$-simplex places one eigenvalue of $A$ exactly at $t = 0$ and concentrates the remaining $d$ eigenvalues at $t = \sqrt{1 + 1/d} = 1 + \frac{1}{2d} + O(d^{-2})$, driving $T_2 = O(d^{-1})$, $T_3 = O(d^{-1})$, and $R - Q = O(d^{-2})$ to zero while $L \to \frac{1}{2}$ and $Q = \frac{d+1}{2d} \to \frac{1}{2}$.
+\end{remark}
+
+\section{Formal Machine-Check, Verification Suite, and Open Extensions}\label{sec:formal}
+
+\paragraph{Lean~4.36.0 + Mathlib formalization (\nolinkurl{VerifyResult.lean}).}
+The bundled module \nolinkurl{VerifyResult.lean} (built with \nolinkurl{lean-toolchain} and \nolinkurl{lakefile.toml}) contains both the locked conjecture specification \nolinkurl{TargetStatement} and its machine-checked proof \nolinkurl{verified_result} (via \nolinkurl{main_proof} and \nolinkurl{AudenaertKittanehProof.audenaert_kittaneh_c_eq_one}), compiled with zero \nolinkurl{sorry} and depending only on the three standard Lean kernel axioms \nolinkurl{propext}, \nolinkurl{Classical.choice}, and \nolinkurl{Quot.sound}:
+\begin{itemize}
+  \item \emph{Functional calculus and rectangular trace identity:} Characterizes \nolinkurl{CFC.sqrt} on positive semidefinite complex matrices via \nolinkurl{IsHermitian.eigenvectorUnitary} (\nolinkurl{cfc_sqrt_eq_spectral}) and proves $\Tr\sqrt{W W^\dagger} = \Tr\sqrt{W^\dagger W}$ (\nolinkurl{trace_re_cfc_sqrt_mul_conjTranspose_comm}) via block matrices and \nolinkurl{Matrix.charpoly_mul_comm}.
+  \item \emph{Lemmas~\ref{lem:helstrom}--\ref{lem:lyapunov} and global closure:} Proves \nolinkurl{helstrom_projection_identity} (Lemma~\ref{lem:helstrom}), \nolinkurl{pairwise_harmonic_le_helstrom} (Lemma~\ref{lem:harmonic}), \nolinkurl{gram_sqrt_deficit_le_weighted_offdiag} (Lemma~\ref{lem:lyapunov}), and \nolinkurl{audenaert_kittaneh_c_eq_one} for arbitrary $(m, d)$, specializing directly to \nolinkurl{TargetStatement} ($m \ge 3$, $d \ge 2$).
+\end{itemize}
+
+\paragraph{Standalone verification suite (\nolinkurl{verify_proof.py}).}
+While the universal inequality~\eqref{eq:main-ineq} is machine-checked in Lean~4, the iff equality condition of Theorem~\ref{thm:main}, the closed-form simplex sharpness analysis of Theorem~\ref{thm:sharpness}, and the quantitative separation from PGM error bounds are proved analytically on paper and independently cross-checked by the pure-Python standard-library script \nolinkurl{verify_proof.py} across $727$ test cases ($0$ failures; summarized in Table~\ref{tab:verify}).
+
+\begin{table}[t]
+\centering
+\caption{Summary of standalone verification suites in \nolinkurl{verify_proof.py} ($727$ cases, $0$ failures).}\label{tab:verify}
+\medskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r p{7.6cm} r@{}}
+\toprule
+Suite & Cases & Key verified checks and bounds & Fail \\
+\midrule
+S1 (Exact $\QQ$ / $\QQ[i]$) & 34 & Orthogonal $\QQ[i]$ equality; $L / \operatorname{Err}_m^{\mathrm{pg}} > 1/2$ ($m \ge 5$); $\QQ$ simplex enclosures & 0 \\
+S2 (Lemmas~\ref{lem:helstrom}--\ref{lem:harmonic}) & 210 & Helstrom identity \& harmonic SOS ($\text{err} \le 1.3\times 10^{-14}$) & 0 \\
+S3 (Lemma~\ref{lem:gram}) & 110 & Gram reduction $L, Q$ \& degenerate basis invariance & 0 \\
+S4 (Lemma~\ref{lem:lyapunov} SOS) & 200 & Weighted Lyapunov 3-term SOS ($\text{err} \le 1.8\times 10^{-13}$) & 0 \\
+S5 (Closure \& simplex) & 173 & Trine ($0.684844$), SIC-4 ($0.532040$), $d \le 1024$ ($0.999268$) & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Scope and open extensions.}
+Two natural extensions lie beyond the scope of the present formalization:
+\begin{enumerate}
+  \item \emph{Companion block-matrix conjecture in Audenaert--Kittaneh Section~8.3:} Immediately following equation~(47), Audenaert and Kittaneh~\cite{audenaert2017problems} also asked whether replacing $R_2(A_j, A_k)$ by the smaller quantity $B_2(A_j, A_k) := \Tr(A_j + A_k) - \Tr\sqrt{A_j^2 + A_k^2}$ admits a universal constant $c' > 0$ (noting $c' \ge 2.7$ numerically at $m = 3$). On the regular $d$-simplex of Theorem~\ref{thm:sharpness}, $A_j^2 + A_k^2 = A_j + A_k$ has nonzero eigenvalues $1 \pm 1/d$, so $B_2(A_j, A_k) = 2 - \sqrt{1 + 1/d} - \sqrt{1 - 1/d} = \frac{1}{4d^2} + O(d^{-4})$ and hence $L / \sum_{j < k} B_2 \to 4$ as $d \to \infty$ (while at $d = 2, m = 3$ the qubit trine gives $2.6926$). Proving $Q_2(A, B) \le 4 B_2(A, B)$---which would immediately yield $L \le 4 \sum_{j < k} B_2$ with sharp universal constant $c' = 4$ via Lemma~\ref{lem:lyapunov}---remains an intriguing open follow-up.
+  \item \emph{Infinite-dimensional trace-class operators:} Extending Theorem~\ref{thm:main} from finite-dimensional matrices $M_d(\CC)$ to positive trace-class operators on a separable Hilbert space follows by finite-rank spectral truncation, provided trace-norm continuity of the square-root sum is established; our Lean~4 formalization is strictly scoped to finite-dimensional complex matrices.
+\end{enumerate}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}
