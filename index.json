@@ -1,5 +1,29 @@
 [
   {
+    "date": "2026-12-01",
+    "domain": "quantum-information",
+    "slug": "2026-12-bhatia-jain-lim-wasserstein-qhalf",
+    "rel_path": "quantum-information/2026-12-bhatia-jain-lim-wasserstein-qhalf",
+    "title": "Proof of the Bhatia--Jain--Lim Weak Majorization Conjecture for the Matrix Wasserstein Mean",
+    "source": "arXiv:1803.03357",
+    "source_url": "https://arxiv.org/abs/1803.03357",
+    "source_versioned": "arXiv:1803.03357v1",
+    "source_author": "Rajendra Bhatia and Tanvi Jain and Yongdo Lim",
+    "source_title": "Inequalities for the Wasserstein mean of positive definite matrices",
+    "source_year": "2019",
+    "target_conjecture": "Conjecture 1",
+    "abstract": "In their study of matrix means associated with the Bures–Wasserstein distance (\\emph{Linear Algebra and its Applications}, 2019; DOI: \\nolinkurl{10.1016/j.laa.2018.03.017}; arXiv:1803.03357v1), Bhatia, Jain, and Lim conjectured that for any positive weights $w_1, \\dots, w_m > 0$ ($\\sum_{j=1}^m w_j = 1$) and any $n \\times n$ complex Hermitian positive definite matrices $A_1, \\dots, A_m \\succ 0$, the eigenvalues of the $p = 1/2$ matrix power mean $Q_{1/2}(w; A_1, \\dots, A_m) := (\\sum_{j=1}^m w_j A_j^{1/2})^2$ are weakly majorized by those of the weighted Bures–Wasserstein barycenter $\\Omega(w; A_1, \\dots, A_m)$, equivalently $|||Q_{1/2}(w; A_1, \\dots, A_m)||| \\le |||\\Omega(w; A_1, \\dots, A_m)|||$ for every unitarily invariant norm. We prove this conjecture in full generality for all $m \\ge 2$, $n \\ge 2$, weights $w$, and $A_j \\succ 0$, and characterize all equality cases. Our proof decouples the comparison at the dual Wasserstein operator $\\widetilde{\\Omega} := \\sum_{j=1}^m w_j (A_j^{1/2} \\Omega A_j^{1/2})^{1/2}$: an explicit Hermitian sum-of-squares identity yields the Loewner bound $0 \\prec Q_{1/2} \\preceq \\widetilde{\\Omega}$, while diagonalizing the whitened roots $K_j := D_j^{-1/2} A_j^{1/2} D_j^{-1/2}$ ($D_j := \\Omega^{-1/2}(\\Omega^{1/2} A_j \\Omega^{1/2})^{1/2}\\Omega^{-1/2}$) constructs a rank-$1$ Parseval tight frame whose self-adjoint Holevo entanglement-breaking channel $\\Psi$ is unital, trace-preserving, and maps $\\Omega$ onto $\\widetilde{\\Omega}$. An explicit doubly stochastic coupling matrix and Abel's pivot summation identity then yield $\\lambda(\\widetilde{\\Omega}) \\prec \\lambda(\\Omega)$ and a two-part nonnegative Ky Fan deficit formula valid across arbitrary degenerate eigenspaces. The universal weak majorization inequality across all $m \\ge 2$, $n \\ge 2$, $k \\le n$ is formally machine-checked in Lean 4.36.0 with Mathlib (zero \\nolinkurl{sorry}, standard axioms only), and a standalone Python suite independently verifies all lemmas, equality conditions, and exact rational interval witnesses.",
+    "outcome": "Formal Proof",
+    "verified_scripts": [
+      "verify_proof.py"
+    ],
+    "lean_files": [
+      "VerifyResult.lean"
+    ],
+    "has_pdf": true,
+    "published_at": "2026-12-01T14:30:11+00:00"
+  },
+  {
     "date": "2026-11-28",
     "domain": "quantum-information",
     "slug": "2026-11-audenaert-kittaneh-qht-trace",

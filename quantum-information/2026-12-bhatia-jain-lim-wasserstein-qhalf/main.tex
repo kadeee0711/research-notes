@@ -1,0 +1,394 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\theoremstyle{plain}
+\newtheorem*{bjlconjecture}{Conjecture~1 (Bhatia, Jain, and Lim~\cite{bhatia2019wasserstein}, eqs.~(25)--(26))}
+
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\UU}{\mathrm{U}}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\dom}{dom}
+
+\title{Proof of the Bhatia--Jain--Lim Weak Majorization Conjecture\\for the Matrix Wasserstein Mean}
+\author{yinghuochong \\ \texttt{yinghuochongyyy@gmail.com}}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In their study of matrix means associated with the Bures--Wasserstein distance (\emph{Linear Algebra and its Applications}, 2019; DOI: \nolinkurl{10.1016/j.laa.2018.03.017}; arXiv:1803.03357v1), Bhatia, Jain, and Lim conjectured that for any positive weights $w_1, \dots, w_m > 0$ ($\sum_{j=1}^m w_j = 1$) and any $n \times n$ complex Hermitian positive definite matrices $A_1, \dots, A_m \succ 0$, the eigenvalues of the $p = 1/2$ matrix power mean $Q_{1/2}(w; A_1, \dots, A_m) := (\sum_{j=1}^m w_j A_j^{1/2})^2$ are weakly majorized by those of the weighted Bures--Wasserstein barycenter $\Omega(w; A_1, \dots, A_m)$, equivalently $|||Q_{1/2}(w; A_1, \dots, A_m)||| \le |||\Omega(w; A_1, \dots, A_m)|||$ for every unitarily invariant norm. We prove this conjecture in full generality for all $m \ge 2$, $n \ge 2$, weights $w$, and $A_j \succ 0$, and characterize all equality cases. Our proof decouples the comparison at the dual Wasserstein operator $\widetilde{\Omega} := \sum_{j=1}^m w_j (A_j^{1/2} \Omega A_j^{1/2})^{1/2}$: an explicit Hermitian sum-of-squares identity yields the Loewner bound $0 \prec Q_{1/2} \preceq \widetilde{\Omega}$, while diagonalizing the whitened roots $K_j := D_j^{-1/2} A_j^{1/2} D_j^{-1/2}$ ($D_j := \Omega^{-1/2}(\Omega^{1/2} A_j \Omega^{1/2})^{1/2}\Omega^{-1/2}$) constructs a rank-$1$ Parseval tight frame whose self-adjoint Holevo entanglement-breaking channel $\Psi$ is unital, trace-preserving, and maps $\Omega$ onto $\widetilde{\Omega}$. An explicit doubly stochastic coupling matrix and Abel's pivot summation identity then yield $\lambda(\widetilde{\Omega}) \prec \lambda(\Omega)$ and a two-part nonnegative Ky~Fan deficit formula valid across arbitrary degenerate eigenspaces. The universal weak majorization inequality across all $m \ge 2$, $n \ge 2$, $k \le n$ is formally machine-checked in Lean~4.36.0 with Mathlib (zero \nolinkurl{sorry}, standard axioms only), and a standalone Python suite independently verifies all lemmas, equality conditions, and exact rational interval witnesses.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $\PP_n \subset M_n(\CC)$ denote the cone of $n \times n$ complex Hermitian strictly positive definite matrices ($H = H^\dagger \succ 0$), and write $X \succeq Y$ (respectively $X \succ Y$) when $X - Y$ is Hermitian positive semidefinite (respectively strictly positive definite). Throughout, $\langle x, y \rangle := x^\dagger y = \sum_{i=1}^n \overline{x_i} y_i$ is the standard inner product on $\CC^n$. For $H = H^\dagger \in M_n(\CC)$, let $\lambda_1^\downarrow(H) \ge \lambda_2^\downarrow(H) \ge \dots \ge \lambda_n^\downarrow(H)$ denote its eigenvalues arranged in non-increasing order, counted with algebraic multiplicity, and write $\lambda(H) := (\lambda_1^\downarrow(H), \dots, \lambda_n^\downarrow(H))$. Recall that $\lambda(X) \prec_w \lambda(Y)$ (\emph{weak majorization}) means
+\[
+  \|X\|_{(k)} := \sum_{i=1}^k \lambda_i^\downarrow(X) \;\le\; \sum_{i=1}^k \lambda_i^\downarrow(Y) =: \|Y\|_{(k)}
+  \qquad \text{for all } k \in \{1, \dots, n\}
+\]
+when $X, Y \succeq 0$, and $\lambda(X) \prec \lambda(Y)$ (\emph{majorization}) holds when in addition $\Tr(X) = \Tr(Y)$.
+
+On the Riemannian and optimal-transport geometry of $\PP_n$~\cite{agueh2011barycenters,alvarez2016fixed,bhatia2019bures}, the weighted Bures--Wasserstein barycenter of $A_1, \dots, A_m \in \PP_n$ with positive weights $w = (w_1, \dots, w_m)$ ($w_j > 0$, $\sum_{j=1}^m w_j = 1$) is the unique minimizer $\Omega := \Omega(w; A_1, \dots, A_m) \in \PP_n$ of $\sum_{j=1}^m w_j d_{\mathrm{BW}}(X, A_j)^2$, where $d_{\mathrm{BW}}(X, A)^2 := \Tr(X + A - 2(X^{1/2} A X^{1/2})^{1/2})$. By the fixed-point characterization of~\cite{alvarez2016fixed,bhatia2019bures}, $\Omega \in \PP_n$ is the unique strictly positive definite solution of the matrix equation
+\begin{equation}\label{eq:barycenter-fp}
+  \Omega = \sum_{j=1}^m w_j \left(\Omega^{1/2} A_j \Omega^{1/2}\right)^{1/2}.
+\end{equation}
+Replacing the Bures--Wasserstein metric by the Hellinger metric $d_H(X, A) := \|X^{1/2} - A^{1/2}\|_F$ produces the $p = 1/2$ matrix power mean~\cite{bhatia2019wasserstein}:
+\begin{equation}\label{eq:def-qhalf}
+  S := \sum_{j=1}^m w_j A_j^{1/2} \in \PP_n,
+  \qquad
+  Q_{1/2}(w; A_1, \dots, A_m) := S^2 \in \PP_n.
+\end{equation}
+In~\cite{bhatia2019wasserstein}, Bhatia, Jain, and Lim proved that $Q_{1/2}(w; A) \prec_w \Omega(w; A)$ holds at the trace level ($\Tr(Q_{1/2}) \le \Tr(\Omega)$) and operator-norm level ($\|Q_{1/2}\|_\infty \le \|\Omega\|_\infty$) for all $m \ge 2$, as well as for the Frobenius norm ($p = 2$) when $m = 2$, and posed the general comparison as open:
+
+\begin{bjlconjecture}
+For every $m \ge 2$, $n \ge 2$, positive weight vector $w = (w_1, \dots, w_m)$ with $\sum_{j=1}^m w_j = 1$, and $A_1, \dots, A_m \in \PP_n$, one has the weak majorization
+\begin{equation}\label{eq:conj-weak-maj}
+  \lambda\bigl(Q_{1/2}(w; A_1, \dots, A_m)\bigr) \;\prec_w\; \lambda\bigl(\Omega(w; A_1, \dots, A_m)\bigr),
+\end{equation}
+or equivalently $|||Q_{1/2}(w; A_1, \dots, A_m)||| \le |||\Omega(w; A_1, \dots, A_m)|||$ for every unitarily invariant norm $|||\cdot|||$ on $M_n(\CC)$. In particular, for $m = 2$ and $w = (1/2, 1/2)$,
+\begin{equation}\label{eq:conj-m2}
+  \bigl|\bigl|\bigl|A + B + A^{1/2} B^{1/2} + B^{1/2} A^{1/2}\bigr|\bigr|\bigr|
+  \;\le\;
+  \bigl|\bigl|\bigl|A + B + (AB)^{1/2} + (BA)^{1/2}\bigr|\bigr|\bigr|,
+\end{equation}
+where $(AB)^{1/2} := A^{1/2}(A^{1/2} B A^{1/2})^{1/2} A^{-1/2}$ is the unique square root of $AB$ with positive eigenvalues.
+\end{bjlconjecture}
+
+In this paper we resolve Bhatia--Jain--Lim Conjecture~1 completely for all $m \ge 2$, $n \ge 2$, arbitrary positive weights, and all unitarily invariant norms, and characterize all equality cases.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Let $m \ge 2$ and $n \ge 2$ be integers, let $w_1, \dots, w_m > 0$ satisfy $\sum_{j=1}^m w_j = 1$, and let $A_1, \dots, A_m \in \PP_n$. Let $Q_{1/2} := Q_{1/2}(w; A_1, \dots, A_m)$ and $\Omega := \Omega(w; A_1, \dots, A_m)$ be defined by~\eqref{eq:def-qhalf} and~\eqref{eq:barycenter-fp}, and set $D_j := \Omega^{-1/2}(\Omega^{1/2} A_j \Omega^{1/2})^{1/2}\Omega^{-1/2} \in \PP_n$. Then:
+\begin{enumerate}
+  \item For every $k \in \{1, \dots, n\}$, $\|Q_{1/2}\|_{(k)} \le \|\Omega\|_{(k)}$, i.e., $\lambda(Q_{1/2}) \prec_w \lambda(\Omega)$.
+  \item Consequently, $|||Q_{1/2}||| \le |||\Omega|||$ holds for every unitarily invariant norm $|||\cdot|||$ on $M_n(\CC)$ (including~\eqref{eq:conj-m2} at $m = 2$, $w = (1/2, 1/2)$).
+  \item Furthermore, $\Tr(Q_{1/2}) = \Tr(\Omega)$ holds if and only if $Q_{1/2} = \Omega$, if and only if $[\Omega, D_j] = 0$ for every $j \in \{1, \dots, m\}$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Proof architecture and why naive channels fail.}
+Define the \emph{dual Wasserstein operator}
+\[
+  \widetilde{\Omega} := \sum_{j=1}^m w_j \widetilde{P}_j \in \PP_n,
+  \qquad
+  \widetilde{P}_j := \left(A_j^{1/2} \Omega A_j^{1/2}\right)^{1/2} \in \PP_n.
+\]
+Our proof factors $\lambda(Q_{1/2}) \prec_w \lambda(\Omega)$ across $\widetilde{\Omega}$ into two exact structural bridges:
+\begin{equation}\label{eq:two-bridges}
+\begin{gathered}
+  0 \prec Q_{1/2} \preceq \widetilde{\Omega}
+  \qquad\text{(Loewner matrix sum of squares)}, \\
+  \lambda(\widetilde{\Omega}) \prec \lambda(\Omega)
+  \qquad\text{(bistochastic Holevo channel } \Psi(\Omega) = \widetilde{\Omega}\text{)}.
+\end{gathered}
+\end{equation}
+On the Loewner side (Lemmas~\ref{lem:riccati}--\ref{lem:sos}), using the inverse-barycenter POVM coordinates $D_j \succ 0$ satisfying $\sum_j w_j D_j = I_n$ and $A_j = D_j \Omega D_j$, we show that $\widetilde{P}_j = A_j^{1/2} D_j^{-1} A_j^{1/2}$ is unitarily congruent to $P_j := (\Omega^{1/2} A_j \Omega^{1/2})^{1/2}$ and establish $\widetilde{\Omega} - Q_{1/2} = \sum_{j=1}^m w_j M_j M_j^\dagger \succeq 0$ for $M_j := A_j^{1/2} D_j^{-1/2} - S D_j^{1/2}$. Notice why the lower inequality in~\eqref{eq:two-bridges} cannot be proved directly on $S$ before squaring: already for $n = m = 2$, non-commuting pairs $(A, B)$ satisfy $\Tr(S) > \Tr(\Omega^{1/2})$, so $\lambda(S) \prec_w \lambda(\Omega^{1/2})$ fails. Likewise, $\widetilde{\Omega}$ is strictly intermediate: $Q_{1/2}$ and $\Omega$ generally do not compare in Loewner order, nor does a fixed or single-polar-rotated top-$k$ eigenprojection of $Q_{1/2}$ or $\widetilde{\Omega}$ suffice at $n \ge 3$ when $\lambda_2 \approx \lambda_3 < \lambda_1$.
+
+On the spectral side (Lemmas~\ref{lem:whitened}--\ref{lem:abel}), passing from $\Omega$ to $\widetilde{\Omega}$ requires a \emph{bistochastic} (completely positive, trace-preserving, and unital) quantum channel $\Psi$ satisfying $\Psi(\Omega) = \widetilde{\Omega}$~\cite{ando1989majorization}. A natural candidate---the $m$-Kraus Polar-Bures channel $\mathcal{E}(Y) := \sum_{j=1}^m K_j^{\mathrm{pol}} Y (K_j^{\mathrm{pol}})^\dagger$ with $K_j^{\mathrm{pol}} := \sqrt{w_j}\, \widetilde{P}_j^{-1/2} A_j^{1/2}$---is trace-preserving and satisfies $\mathcal{E}(\Omega) = \widetilde{\Omega}$, yet \emph{fails unitality} ($\mathcal{E}(I_n) \ne I_n$): for $\Omega = \diag(4, 1)$, $w = (1/2, 1/2)$, $D_1 = \frac{1}{8}\bigl(\begin{smallmatrix} 10 & 3+2i \\ 3-2i & 6 \end{smallmatrix}\bigr)$, $D_2 = 2I_2 - D_1$, exact $128$-bit rational interval arithmetic certifies $\|\mathcal{E}(I_2) - I_2\|_F^2 > 1/100 > 0$. We overcome this obstruction by passing to the \emph{whitened roots} $K_j := D_j^{-1/2} A_j^{1/2} D_j^{-1/2} \in \PP_n$ and expanding each $K_j$ in an orthonormal eigenbasis $\{u_{j,r}\}_{r=1}^n$. Pushing $\{u_{j,r}\}$ forward by $D_j^{1/2}$ produces an $mn$-element Parseval tight frame whose rank-$1$ Holevo entanglement-breaking channel~\cite{horodecki2003entanglement} $\Psi$ is simultaneously CPTP, self-adjoint, unital ($\Psi(I_n) = I_n$), and satisfies $\Psi(\Omega) = \widetilde{\Omega}$ even when $K_j$, $\Omega$, or $\widetilde{\Omega}$ have repeated eigenvalues.
+
+\section{Complete Proof of the Main Theorem}\label{sec:proofs}
+
+\begin{lemma}[Inverse-Barycenter Riccati Coordinates and Dual Wasserstein Operator]\label{lem:riccati}
+For each $j \in \{1, \dots, m\}$, set
+\[
+  P_j := \left(\Omega^{1/2} A_j \Omega^{1/2}\right)^{1/2} \in \PP_n,
+  \qquad
+  D_j := \Omega^{-1/2} P_j \Omega^{-1/2} \in \PP_n,
+  \qquad
+  \widetilde{P}_j := \left(A_j^{1/2} \Omega A_j^{1/2}\right)^{1/2} \in \PP_n,
+\]
+and $\widetilde{\Omega} := \sum_{j=1}^m w_j \widetilde{P}_j \in \PP_n$. Then:
+\begin{enumerate}
+  \item $D_j \in \PP_n$ for all $j$, $\sum_{j=1}^m w_j D_j = I_n$, and $A_j = D_j \Omega D_j$.
+  \item $\widetilde{P}_j = A_j^{1/2} D_j^{-1} A_j^{1/2} = U_j^\dagger P_j U_j$, where $\Omega^{1/2} D_j = U_j A_j^{1/2}$ is the unique polar decomposition with $U_j \in \UU(n)$. In particular, $\Tr(\widetilde{\Omega}) = \Tr(\Omega)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $\Omega \succ 0$ and $A_j \succ 0$, $\Omega^{1/2} A_j \Omega^{1/2}$ is Hermitian and strictly positive definite, so $P_j \in \PP_n$ and hence $D_j = \Omega^{-1/2} P_j \Omega^{-1/2} \in \PP_n$. Multiplying~\eqref{eq:barycenter-fp} on the left and right by $\Omega^{-1/2}$ gives
+\[
+  \sum_{j=1}^m w_j D_j = \Omega^{-1/2}\left(\sum_{j=1}^m w_j P_j\right)\Omega^{-1/2} = \Omega^{-1/2}\Omega\,\Omega^{-1/2} = I_n.
+\]
+Moreover, using $P_j^2 = \Omega^{1/2} A_j \Omega^{1/2}$,
+\[
+  D_j \Omega D_j = \left(\Omega^{-1/2} P_j \Omega^{-1/2}\right)\Omega\left(\Omega^{-1/2} P_j \Omega^{-1/2}\right) = \Omega^{-1/2} P_j^2 \Omega^{-1/2} = A_j.
+\]
+(2) Because $A_j^{1/2} \succ 0$ and $D_j^{-1} \succ 0$, the matrix $A_j^{1/2} D_j^{-1} A_j^{1/2}$ belongs to $\PP_n$. Substituting $A_j = D_j \Omega D_j$ yields
+\[
+  \left(A_j^{1/2} D_j^{-1} A_j^{1/2}\right)^2
+  = A_j^{1/2} D_j^{-1} (D_j \Omega D_j) D_j^{-1} A_j^{1/2}
+  = A_j^{1/2} \Omega A_j^{1/2},
+\]
+so uniqueness of the principal positive square root in $\PP_n$ gives $\widetilde{P}_j = A_j^{1/2} D_j^{-1} A_j^{1/2}$. Next, $(\Omega^{1/2} D_j)^\dagger(\Omega^{1/2} D_j) = D_j \Omega D_j = A_j$, so the invertible operator $\Omega^{1/2} D_j$ has polar decomposition $\Omega^{1/2} D_j = U_j A_j^{1/2}$ with $U_j \in \UU(n)$. Multiplying on the left by $U_j^\dagger$ and on the right by $\Omega^{1/2}$ yields $U_j^\dagger P_j = U_j^\dagger \Omega^{1/2} D_j \Omega^{1/2} = A_j^{1/2}\Omega^{1/2}$, whence $(U_j^\dagger P_j U_j)^2 = (A_j^{1/2}\Omega^{1/2})(A_j^{1/2}\Omega^{1/2})^\dagger = A_j^{1/2}\Omega A_j^{1/2}$. By uniqueness of the positive square root, $\widetilde{P}_j = U_j^\dagger P_j U_j$. Taking the $w$-weighted trace gives $\Tr(\widetilde{\Omega}) = \sum_{j=1}^m w_j \Tr(P_j) = \Tr(\Omega)$.
+\end{proof}
+
+\begin{lemma}[Matrix Sum-of-Squares Loewner Sandwich and Trace Equality]\label{lem:sos}
+Under the hypotheses of Theorem~\ref{thm:main}:
+\begin{enumerate}
+  \item $S \succ 0$, $Q_{1/2} = S^2 \succ 0$, and $\widetilde{\Omega} - Q_{1/2}$ admits the Hermitian sum-of-squares identity
+  \begin{equation}\label{eq:loewner-sos}
+    \widetilde{\Omega} - Q_{1/2} = \sum_{j=1}^m w_j M_j M_j^\dagger \succeq 0,
+    \qquad
+    M_j := A_j^{1/2} D_j^{-1/2} - S D_j^{1/2}.
+  \end{equation}
+  In particular, $0 \prec Q_{1/2} \preceq \widetilde{\Omega}$, so $\lambda_a^\downarrow(Q_{1/2}) \le \lambda_a^\downarrow(\widetilde{\Omega})$ for every $a \in \{1, \dots, n\}$.
+  \item $\Tr(Q_{1/2}) \le \Tr(\Omega)$, with $\Tr(Q_{1/2}) = \Tr(\Omega)$ if and only if $Q_{1/2} = \widetilde{\Omega} = \Omega$, if and only if $[\Omega, D_j] = 0$ for all $j \in \{1, \dots, m\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Clearly $S = \sum_{j=1}^m w_j A_j^{1/2} \succ 0$ and $Q_{1/2} = S^2 \succ 0$. By Hermiticity of $A_j^{1/2}, D_j^{\pm 1/2}, S$, we have $M_j^\dagger = D_j^{-1/2} A_j^{1/2} - D_j^{1/2} S$. Expanding each $M_j M_j^\dagger$ and summing with $\sum_{j=1}^m w_j D_j = I_n$ and Lemma~\ref{lem:riccati}(2) gives
+\begin{align*}
+  \sum_{j=1}^m w_j M_j M_j^\dagger
+  &= \sum_{j=1}^m w_j \left(A_j^{1/2} D_j^{-1} A_j^{1/2} - A_j^{1/2} S - S A_j^{1/2} + S D_j S\right) \\
+  &= \widetilde{\Omega} - S^2 - S^2 + S I_n S
+   = \widetilde{\Omega} - Q_{1/2} \succeq 0.
+\end{align*}
+Since $\widetilde{\Omega} - Q_{1/2} \succeq 0$, the Courant--Fischer min-max principle yields $\lambda_a^\downarrow(Q_{1/2}) \le \lambda_a^\downarrow(\widetilde{\Omega})$ for all $a \in \{1, \dots, n\}$.
+
+(2) Taking traces and using Lemma~\ref{lem:riccati}(2) ($\Tr(\widetilde{\Omega}) = \Tr(\Omega)$) gives
+\[
+  \Tr(\Omega) - \Tr(Q_{1/2}) = \Tr(\widetilde{\Omega} - Q_{1/2}) = \sum_{j=1}^m w_j \|M_j\|_F^2 \ge 0.
+\]
+Since $w_j > 0$, $\Tr(Q_{1/2}) = \Tr(\Omega)$ holds iff $M_j = 0$ for all $j$, i.e., $A_j^{1/2} = S D_j$ for all $j$ (equivalently $\widetilde{\Omega} = Q_{1/2}$). If $[\Omega, D_j] = 0$ for all $j$, then $[\Omega^{1/2}, D_j] = 0$, so $\Omega^{1/2} D_j \in \PP_n$ satisfies $(\Omega^{1/2} D_j)^2 = D_j \Omega D_j = A_j$; thus $A_j^{1/2} = \Omega^{1/2} D_j$, $S = \Omega^{1/2}$, and $Q_{1/2} = \Omega$. Conversely, if $A_j^{1/2} = S D_j$ for all $j$, Hermiticity gives $S D_j = (S D_j)^\dagger = D_j S$, so $D_j \Omega D_j = A_j = (S D_j)^2 = D_j S^2 D_j$. Canceling the invertible factors $D_j \succ 0$ shows $\Omega = S^2 = Q_{1/2}$ and $[\Omega, D_j] = [S^2, D_j] = 0$.
+\end{proof}
+
+\begin{remark}\label{rem:deg-equality}
+When $m \ge 3$ and $\Omega$ has a degenerate eigenspace, $[\Omega, D_j] = 0$ does not force the matrices $\{A_j\}$ to commute pairwise: e.g., with $\Omega = \diag(4, 1, 1)$ and $w = (1/3, 1/3, 1/3)$, non-commuting $D_j$ acting on the degenerate subspace $\mathrm{span}\{e_2, e_3\}$ achieve $Q_{1/2} = \widetilde{\Omega} = \Omega$ while $[A_1, A_2] \ne 0$.
+\end{remark}
+
+\begin{lemma}[Whitened-Root Riccati Identities and Multi-Matrix Frobenius SOS]\label{lem:whitened}
+For each $j \in \{1, \dots, m\}$, define the \emph{whitened root} and its square
+\[
+  K_j := D_j^{-1/2} A_j^{1/2} D_j^{-1/2} \in \PP_n,
+  \qquad
+  Z_j := K_j^2 \in \PP_n.
+\]
+Then:
+\begin{enumerate}
+  \item $K_j$ and $Z_j$ satisfy the exact \emph{whitened-root Riccati identities}:
+  \begin{equation}\label{eq:whitened-riccati}
+    K_j D_j K_j = D_j^{1/2} \Omega D_j^{1/2},
+    \qquad
+    D_j^{1/2} Z_j D_j^{1/2} = \widetilde{P}_j.
+  \end{equation}
+  \item With $N_j := \widetilde{P}_j D_j^{-1/2} - \widetilde{\Omega} D_j^{1/2}$, we have the basis-free Hilbert--Schmidt identity
+  \begin{equation}\label{eq:frob-sos}
+    \|\Omega\|_2^2 - \|\widetilde{\Omega}\|_2^2
+    = \|\Omega - \widetilde{\Omega}\|_F^2 + 2\sum_{j=1}^m w_j \|N_j\|_F^2 \ge 0.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Positive definiteness of $K_j = D_j^{-1/2} A_j^{1/2} D_j^{-1/2}$ follows from congruence by the invertible Hermitian matrix $D_j^{-1/2} \succ 0$. Substituting $A_j = D_j \Omega D_j$ and $\widetilde{P}_j = A_j^{1/2} D_j^{-1} A_j^{1/2}$ from Lemma~\ref{lem:riccati} gives
+\begin{align*}
+  K_j D_j K_j &= D_j^{-1/2} A_j^{1/2} (D_j^{-1/2} D_j D_j^{-1/2}) A_j^{1/2} D_j^{-1/2} = D_j^{-1/2} (D_j \Omega D_j) D_j^{-1/2} = D_j^{1/2}\Omega D_j^{1/2}, \\
+  D_j^{1/2} Z_j D_j^{1/2} &= D_j^{1/2} \left(D_j^{-1/2} A_j^{1/2} D_j^{-1/2}\right)\left(D_j^{-1/2} A_j^{1/2} D_j^{-1/2}\right) D_j^{1/2} = A_j^{1/2} D_j^{-1} A_j^{1/2} = \widetilde{P}_j.
+\end{align*}
+(2) Expanding $\sum_{j=1}^m w_j N_j N_j^\dagger$ via $\sum_j w_j \widetilde{P}_j = \widetilde{\Omega}$ and $\sum_j w_j D_j = I_n$ yields $\sum_{j=1}^m w_j \widetilde{P}_j D_j^{-1} \widetilde{P}_j - \widetilde{\Omega}^2 = \sum_{j=1}^m w_j N_j N_j^\dagger$. By cyclicity of trace and $D_j^{-1} A_j D_j^{-1} = \Omega$,
+\[
+  \Tr\left(\widetilde{P}_j D_j^{-1} \widetilde{P}_j\right)
+  = \Tr\left(A_j^{1/2} D_j^{-1} A_j^{1/2} D_j^{-1} \widetilde{P}_j\right)
+  = \Tr\left((D_j^{-1} A_j D_j^{-1}) \widetilde{P}_j\right)
+  = \Tr(\Omega \widetilde{P}_j).
+\]
+Summing over $j$ gives $\Tr(\Omega\widetilde{\Omega} - \widetilde{\Omega}^2) = \sum_{j=1}^m w_j \|N_j\|_F^2$, so $\Tr(\Omega^2 - \widetilde{\Omega}^2) = \Tr((\Omega - \widetilde{\Omega})^2) + 2\Tr(\Omega\widetilde{\Omega} - \widetilde{\Omega}^2)$ establishes~\eqref{eq:frob-sos}.
+\end{proof}
+
+\begin{remark}\label{rem:frob-pairwise}
+For $m \ge 3$, $\|\Omega\|_2^2 \ge \|\widetilde{\Omega}\|_2^2$ cannot be proved by comparing individual pairwise cross-traces $\Tr(P_j P_l)$ against $\Tr(\widetilde{P}_j \widetilde{P}_l)$: at $m = 3$, $n = 2$ with $\Omega = \diag(6, 43/8)$, $w = (1/3, 1/3, 1/3)$, and exact $1/16$-dyadic effects $D_1 = \frac{1}{16}\bigl(\begin{smallmatrix} 9 & 7+i \\ 7-i & 23 \end{smallmatrix}\bigr)$, $D_2 = \frac{1}{16}\bigl(\begin{smallmatrix} 35 & -6-3i \\ -6+3i & 19 \end{smallmatrix}\bigr)$, $D_3 = 3I_2 - D_1 - D_2$, exact rational interval arithmetic certifies $\Tr(P_1 P_3 - \widetilde{P}_1 \widetilde{P}_3) < -39/250 < 0$ while the $w$-weighted total in~\eqref{eq:frob-sos} satisfies $\Tr(\Omega^2 - \widetilde{\Omega}^2) > 21/500 > 0$.
+\end{remark}
+
+\begin{lemma}[Parseval Tight Frame and Self-Adjoint Holevo Bistochastic Channel]\label{lem:holevo}
+For each $j \in \{1, \dots, m\}$, choose any orthonormal eigenbasis $\{u_{j,1}, \dots, u_{j,n}\}$ of $K_j$ in $\CC^n$ with $K_j u_{j,r} = \kappa_{j,r} u_{j,r}$ ($\kappa_{j,r} \in \RR$). Define
+\[
+  v_{j,r} := D_j^{1/2} u_{j,r},
+  \qquad
+  \nu_{j,r} := \|v_{j,r}\|^2,
+  \qquad
+  \hat{\xi}_{j,r} := \frac{v_{j,r}}{\|v_{j,r}\|},
+  \qquad
+  \gamma_{j,r} := w_j \nu_{j,r}.
+\]
+Then:
+\begin{enumerate}
+  \item $\nu_{j,r} = \langle u_{j,r}, D_j u_{j,r} \rangle \ge \lambda_n^\downarrow(D_j) > 0$ for all $j, r$, so $\|\hat{\xi}_{j,r}\| = 1$ and $\gamma_{j,r} > 0$.
+  \item $\sum_{j=1}^m \sum_{r=1}^n \gamma_{j,r} |\hat{\xi}_{j,r}\rangle\langle\hat{\xi}_{j,r}| = I_n$ (Parseval tight frame).
+  \item $\langle \hat{\xi}_{j,r}, \Omega \hat{\xi}_{j,r} \rangle = \kappa_{j,r}^2$ for every $j, r$.
+  \item The Holevo measurement-prepare channel $\Psi : M_n(\CC) \to M_n(\CC)$ defined by
+  \[
+    \Psi(Y) := \sum_{j=1}^m \sum_{r=1}^n \gamma_{j,r} \langle \hat{\xi}_{j,r}, Y \hat{\xi}_{j,r} \rangle \, |\hat{\xi}_{j,r}\rangle\langle\hat{\xi}_{j,r}|
+  \]
+  is completely positive, trace-preserving, self-adjoint ($\Tr(X^\dagger \Psi(Y)) = \Tr(\Psi(X)^\dagger Y)$), unital ($\Psi(I_n) = I_n$), and satisfies $\Psi(\Omega) = \widetilde{\Omega}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $D_j \succ 0$ and $\|u_{j,r}\| = 1$, $\nu_{j,r} = \langle D_j^{1/2} u_{j,r}, D_j^{1/2} u_{j,r} \rangle = \langle u_{j,r}, D_j u_{j,r} \rangle \ge \lambda_n^\downarrow(D_j) > 0$.
+
+(2) Using $\gamma_{j,r} |\hat{\xi}_{j,r}\rangle\langle\hat{\xi}_{j,r}| = w_j |v_{j,r}\rangle\langle v_{j,r}|$ and $\sum_{r=1}^n |u_{j,r}\rangle\langle u_{j,r}| = I_n$,
+\[
+  \sum_{j=1}^m \sum_{r=1}^n \gamma_{j,r} |\hat{\xi}_{j,r}\rangle\langle\hat{\xi}_{j,r}|
+  = \sum_{j=1}^m w_j D_j^{1/2}\left(\sum_{r=1}^n |u_{j,r}\rangle\langle u_{j,r}|\right) D_j^{1/2}
+  = \sum_{j=1}^m w_j D_j = I_n.
+\]
+
+(3) Applying~\eqref{eq:whitened-riccati} and Hermiticity of $K_j$,
+\[
+  \langle \hat{\xi}_{j,r}, \Omega \hat{\xi}_{j,r} \rangle
+  = \frac{\langle u_{j,r}, D_j^{1/2} \Omega D_j^{1/2} u_{j,r} \rangle}{\nu_{j,r}}
+  = \frac{\langle u_{j,r}, K_j D_j K_j u_{j,r} \rangle}{\nu_{j,r}}
+  = \frac{\kappa_{j,r}^2 \langle u_{j,r}, D_j u_{j,r} \rangle}{\nu_{j,r}}
+  = \kappa_{j,r}^2.
+\]
+
+(4) Setting Hermitian Kraus operators $E_{j,r} := \sqrt{\gamma_{j,r}}\, |\hat{\xi}_{j,r}\rangle\langle\hat{\xi}_{j,r}|$, we obtain
+\[
+  E_{j,r} Y E_{j,r}^\dagger
+  = \gamma_{j,r} \langle \hat{\xi}_{j,r}, Y \hat{\xi}_{j,r} \rangle \, |\hat{\xi}_{j,r}\rangle\langle\hat{\xi}_{j,r}|,
+\]
+so $\Psi(Y) = \sum_{j,r} E_{j,r} Y E_{j,r}^\dagger$ is completely positive and self-adjoint ($\Psi^\dagger = \Psi$). Moreover, part~(2) gives $\sum_{j,r} E_{j,r}^\dagger E_{j,r} = \sum_{j,r} E_{j,r} E_{j,r}^\dagger = I_n$, so $\Psi$ is trace-preserving and unital ($\Psi(I_n) = I_n$). Finally, using part~(3), $K_j^2 = Z_j$, and~\eqref{eq:whitened-riccati},
+\begin{align*}
+  \Psi(\Omega)
+  &= \sum_{j=1}^m w_j \sum_{r=1}^n \kappa_{j,r}^2 |v_{j,r}\rangle\langle v_{j,r}| \\
+  &= \sum_{j=1}^m w_j D_j^{1/2} \left(\sum_{r=1}^n \kappa_{j,r}^2 |u_{j,r}\rangle\langle u_{j,r}|\right) D_j^{1/2}
+   = \sum_{j=1}^m w_j D_j^{1/2} Z_j D_j^{1/2} = \widetilde{\Omega}.
+\end{align*}
+\end{proof}
+
+\begin{lemma}[Doubly Stochastic Coupling, Abel Pivot Inequality, and Exact Ky~Fan Deficit]\label{lem:abel}
+Let $\{e_1, \dots, e_n\}$ and $\{f_1, \dots, f_n\}$ be orthonormal eigenbases of $\Omega$ and $Q_{1/2}$ respectively, with $\Omega e_b = \lambda_b^\downarrow(\Omega) e_b$ and $Q_{1/2} f_a = \lambda_a^\downarrow(Q_{1/2}) f_a$. Define the $n \times n$ real matrix $M = (M_{a,b})_{1 \le a,b \le n}$ by
+\begin{equation}\label{eq:def-M}
+  M_{a,b}
+  := \bigl\langle f_a, \Psi(|e_b\rangle\langle e_b|) f_a \bigr\rangle
+  = \sum_{j=1}^m \sum_{r=1}^n \frac{w_j}{\nu_{j,r}}\, |\langle f_a, v_{j,r}\rangle|^2\, |\langle v_{j,r}, e_b \rangle|^2.
+\end{equation}
+Then:
+\begin{enumerate}
+  \item $M$ is doubly stochastic ($M_{a,b} \ge 0$, $\sum_{b=1}^n M_{a,b} = 1$, $\sum_{a=1}^n M_{a,b} = 1$), and $\langle f_a, \widetilde{\Omega} f_a \rangle = \sum_{b=1}^n M_{a,b} \lambda_b^\downarrow(\Omega)$ for every $a \in \{1, \dots, n\}$.
+  \item For any doubly stochastic $M \in \RR^{n \times n}$, any antitone vector $x_1 \ge x_2 \ge \dots \ge x_n$ in $\RR^n$, and any $k \in \{1, \dots, n\}$, letting $c_b := \sum_{a=1}^k M_{a,b} \in [0, 1]$ gives
+  \begin{equation}\label{eq:abel-pivot}
+    \sum_{b=1}^k x_b - \sum_{a=1}^k (M x)_a
+    = \sum_{b=1}^k (1 - c_b)(x_b - x_k) + \sum_{b=k+1}^n c_b (x_k - x_b) \ge 0.
+  \end{equation}
+  \item Consequently, with $P_k := \sum_{a=1}^k |f_a\rangle\langle f_a|$ and $c_b = \langle e_b, \Psi(P_k) e_b \rangle \in [0, 1]$, every $k \in \{1, \dots, n\}$ satisfies the exact two-part nonnegative Ky~Fan deficit identity
+  \begin{equation}\label{eq:exact-kyfan-deficit}
+  \begin{aligned}
+    \|\Omega\|_{(k)} - \|Q_{1/2}\|_{(k)}
+    ={}& \sum_{j=1}^m w_j \|P_k M_j\|_F^2
+       + \sum_{b=1}^k (1 - c_b)\bigl(\lambda_b^\downarrow(\Omega) - \lambda_k^\downarrow(\Omega)\bigr) \\
+       &+ \sum_{b=k+1}^n c_b \bigl(\lambda_k^\downarrow(\Omega) - \lambda_b^\downarrow(\Omega)\bigr)
+    \ge 0.
+  \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $w_j / \nu_{j,r} > 0$, each entry $M_{a,b} \ge 0$. Using completeness $\sum_{b=1}^n |e_b\rangle\langle e_b| = I_n$, $\sum_{a=1}^n |f_a\rangle\langle f_a| = I_n$, and Lemma~\ref{lem:holevo}(4):
+\begin{align*}
+  \sum_{b=1}^n M_{a,b} &= \langle f_a, \Psi(I_n) f_a \rangle = \langle f_a, f_a \rangle = 1, \\
+  \sum_{a=1}^n M_{a,b} &= \Tr\!\left(I_n \Psi(|e_b\rangle\langle e_b|)\right) = \Tr(|e_b\rangle\langle e_b|) = 1, \\
+  \sum_{b=1}^n M_{a,b} \lambda_b^\downarrow(\Omega) &= \langle f_a, \Psi(\Omega) f_a \rangle = \langle f_a, \widetilde{\Omega} f_a \rangle.
+\end{align*}
+Replacing $\{f_a\}$ by an orthonormal eigenbasis of $\widetilde{\Omega}$ likewise yields $\lambda(\widetilde{\Omega}) = M' \lambda(\Omega)$ with $M'$ doubly stochastic, hence $\lambda(\widetilde{\Omega}) \prec \lambda(\Omega)$.
+
+(2) Clearly $0 \le c_b = \sum_{a=1}^k M_{a,b} \le \sum_{a=1}^n M_{a,b} = 1$, and $\sum_{b=1}^n c_b = \sum_{a=1}^k \sum_{b=1}^n M_{a,b} = k$, so $\sum_{b=1}^k (1 - c_b) = k - \sum_{b=1}^k c_b = \sum_{b=k+1}^n c_b$. Exchanging sums yields $\sum_{a=1}^k (Mx)_a = \sum_{b=1}^n c_b x_b$, whence
+\begin{align*}
+  \sum_{b=1}^k x_b - \sum_{a=1}^k (M x)_a
+  &= \sum_{b=1}^k (1 - c_b) x_b - \sum_{b=k+1}^n c_b x_b \\
+  &= \sum_{b=1}^k (1 - c_b)(x_b - x_k) + \sum_{b=k+1}^n c_b (x_k - x_b) + x_k\left(\sum_{b=1}^k (1 - c_b) - \sum_{b=k+1}^n c_b\right) \\
+  &= \sum_{b=1}^k (1 - c_b)(x_b - x_k) + \sum_{b=k+1}^n c_b (x_k - x_b) \ge 0,
+\end{align*}
+because $x_b - x_k \ge 0$ for $b \le k$ and $x_k - x_b \ge 0$ for $b > k$ by monotonicity of $x$.
+
+(3) Setting $x_b = \lambda_b^\downarrow(\Omega)$ in~(2) and noting $c_b = \sum_{a=1}^k \langle f_a, \Psi(|e_b\rangle\langle e_b|) f_a \rangle = \Tr(P_k \Psi(|e_b\rangle\langle e_b|)) = \langle e_b, \Psi(P_k) e_b \rangle$ (since $\Psi^\dagger = \Psi$) gives
+\[
+  \|\Omega\|_{(k)} - \Tr(P_k \widetilde{\Omega})
+  = \sum_{b=1}^k (1 - c_b)\bigl(\lambda_b^\downarrow(\Omega) - \lambda_k^\downarrow(\Omega)\bigr)
+  + \sum_{b=k+1}^n c_b \bigl(\lambda_k^\downarrow(\Omega) - \lambda_b^\downarrow(\Omega)\bigr) \ge 0.
+\]
+Meanwhile, Lemma~\ref{lem:sos}(1) gives
+\[
+  \Tr(P_k \widetilde{\Omega}) - \|Q_{1/2}\|_{(k)}
+  = \Tr\!\left(P_k(\widetilde{\Omega} - Q_{1/2})\right)
+  = \sum_{j=1}^m w_j \Tr(P_k M_j M_j^\dagger P_k)
+  = \sum_{j=1}^m w_j \|P_k M_j\|_F^2 \ge 0.
+\]
+Adding the two nonnegative deficits yields~\eqref{eq:exact-kyfan-deficit}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part~(1) follows immediately from Lemma~\ref{lem:abel}(3) (equivalently, chaining Lemma~\ref{lem:sos}(1) with Lemma~\ref{lem:abel}(1)--(2) applied in an eigenbasis of $\widetilde{\Omega}$ yields $\|Q_{1/2}\|_{(k)} \le \|\widetilde{\Omega}\|_{(k)} \le \|\Omega\|_{(k)}$ for all $1 \le k \le n$). Part~(3) was proved in Lemma~\ref{lem:sos}(2).
+
+For part~(2), let $|||\cdot|||$ be any unitarily invariant norm on $M_n(\CC)$. By von~Neumann's theorem and Ky~Fan's dominance theorem~\cite{fan1951maximum}, there exists a compact convex set $C_\Phi \subset \{z \in \RR^n : z_1 \ge z_2 \ge \dots \ge z_n \ge 0\}$ such that $|||X||| = \max_{z \in C_\Phi} \sum_{i=1}^n z_i \sigma_i^\downarrow(X)$ for all $X \in M_n(\CC)$. Since $Q_{1/2}, \Omega \succ 0$, their singular values equal their eigenvalues: $\sigma_i^\downarrow(Q_{1/2}) = \lambda_i^\downarrow(Q_{1/2})$ and $\sigma_i^\downarrow(\Omega) = \lambda_i^\downarrow(\Omega)$. For any $z \in C_\Phi$, Abel summation by parts gives
+\[
+  \sum_{i=1}^n z_i \bigl(\lambda_i^\downarrow(\Omega) - \lambda_i^\downarrow(Q_{1/2})\bigr)
+  = \sum_{k=1}^{n-1} (z_k - z_{k+1}) \bigl(\|\Omega\|_{(k)} - \|Q_{1/2}\|_{(k)}\bigr)
+    + z_n \bigl(\|\Omega\|_{(n)} - \|Q_{1/2}\|_{(n)}\bigr) \ge 0,
+\]
+because $z_k - z_{k+1} \ge 0$, $z_n \ge 0$, and $\|\Omega\|_{(k)} \ge \|Q_{1/2}\|_{(k)}$ for all $1 \le k \le n$. Taking the maximum over $z \in C_\Phi$ yields $|||Q_{1/2}||| \le |||\Omega|||$. Finally, for $m = 2$ and $w = (1/2, 1/2)$, $4 Q_{1/2} = A + B + A^{1/2} B^{1/2} + B^{1/2} A^{1/2}$, while~\eqref{eq:barycenter-fp} has explicit solution $4\Omega = A + B + (AB)^{1/2} + (BA)^{1/2}$~\cite{bhatia2019wasserstein}, yielding~\eqref{eq:conj-m2}.
+\end{proof}
+
+\section{Formal Machine-Check, Verification Suite, and Open Extensions}\label{sec:formal}
+
+\paragraph{Lean~4.36.0 + Mathlib formalization (\nolinkurl{VerifyResult.lean}).}
+The bundled standalone Lean module \nolinkurl{VerifyResult.lean} (accompanied by \nolinkurl{lean-toolchain}, \nolinkurl{lakefile.toml}, and \nolinkurl{lake-manifest.json}) formally specifies Bhatia--Jain--Lim Conjecture~1 as \nolinkurl{TargetStatement} and proves \nolinkurl{verified_result : TargetStatement} with zero \nolinkurl{sorry}, depending solely on the three standard Lean axioms \nolinkurl{propext}, \nolinkurl{Classical.choice}, and \nolinkurl{Quot.sound}. Its components mirror Section~\ref{sec:proofs} directly:
+\begin{itemize}
+  \item \emph{Spectral functional calculus and Riccati coordinates:} Characterizes \nolinkurl{CFC.sqrt} and positive definite inverse square roots (\nolinkurl{cfc_sqrt_eq_spectral}, \nolinkurl{invSqrtHerm}), establishes $\sum_j w_j D_j = I_n$ and $D_j \Omega D_j = A_j$, and proves the Hermitian sum-of-squares bound $\widetilde{\Omega} - Q_{1/2} \succeq 0$ (\nolinkurl{dual_wasserstein_sub_qhalf_posSemidef}).
+  \item \emph{Whitened-root Holevo coupling and Abel pivot closure:} Encodes $K_j = D_j^{-1/2} A_j^{1/2} D_j^{-1/2}$ (\nolinkurl{ring_riccati_k_om}, \nolinkurl{ring_p_tilde_fac}), constructs the doubly stochastic matrix $M_{a,b}$ directly between \nolinkurl{IsHermitian.eigenvectorUnitary} eigenbases of $Q_{1/2}$ and $\Omega$ (bypassing Courant--Fischer and Birkhoff--von~Neumann), and closes \nolinkurl{TargetStatement} in \nolinkurl{abel_pivot_majorization} and \nolinkurl{bjl_weak_majorization} using Mathlib's descending eigenvalue ordering \nolinkurl{Matrix.IsHermitian.eigenvalues}$_0$.
+\end{itemize}
+
+\paragraph{Formalization scope note.}
+Notice the exact boundary between what is machine-checked in Lean~4 and what is proved or cited analytically on paper: \nolinkurl{TargetStatement} universally quantifies over all $m \ge 2$, $n \ge 2$, $w_j > 0$ ($\sum_j w_j = 1$), $A_j \succ 0$, and any positive definite solution $\Omega \succ 0$ of the fixed-point equation~\eqref{eq:barycenter-fp}, certifying the complete weak majorization $\|Q_{1/2}\|_{(k)} \le \|\Omega\|_{(k)}$ for every $k \le n$. Existence and uniqueness of $\Omega \succ 0$ solving~\eqref{eq:barycenter-fp}~\cite{alvarez2016fixed,bhatia2019bures}, the deduction of arbitrary unitarily invariant norm bounds~\eqref{eq:conj-weak-maj}--\eqref{eq:conj-m2} from weak majorization via Ky~Fan's dominance theorem~\cite{fan1951maximum}, the trace-equality characterization in Theorem~\ref{thm:main}(3), and the rational interval witnesses in Remarks~\ref{rem:deg-equality}--\ref{rem:frob-pairwise} are established analytically on paper and independently cross-checked in Python.
+
+\paragraph{Standalone verification suite (\nolinkurl{verify_proof.py}).}
+The pure-Python standard-library script \nolinkurl{verify_proof.py} runs five independent verification suites across $448$ cases with $0$ failures (Table~\ref{tab:verify}), including outward-rounded $128$-bit rational interval certificates over $\QQ[i]$ via $2 \times 2$ Cayley--Hamilton square roots and integer \nolinkurl{math.isqrt}, degenerate-spectrum stress tests, and explicit $m = 2$ Bures matrix checks.
+
+\begin{table}[t]
+\centering
+\caption{Summary of standalone verification suites in \nolinkurl{verify_proof.py} ($448$ cases, $0$ failures).}\label{tab:verify}
+\medskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r p{8.1cm} r@{}}
+\toprule
+Suite & Cases & Key verified checks and bounds & Fail \\
+\midrule
+S1 (Exact $\QQ[i]$ intervals) & 27 & $128$-bit $\QQ[i]$ Cayley--Hamilton intervals; Remark~\ref{rem:frob-pairwise} ($< -\frac{39}{250}$ vs $> \frac{21}{500}$); non-unitality $\|\mathcal{E}(I_2)-I_2\|_F > \frac{1}{10}$ & 0 \\
+S2 (Lemmas~\ref{lem:riccati}--\ref{lem:sos}) & 91 & $A_j = D_j \Omega D_j$; Loewner SOS $\widetilde{\Omega} - Q_{1/2} \succeq 0$; Remark~\ref{rem:deg-equality} & 0 \\
+S3 (Lemma~\ref{lem:whitened}) & 90 & $K_j D_j K_j = D_j^{1/2}\Omega D_j^{1/2}$; Hilbert--Schmidt Frobenius SOS & 0 \\
+S4 (Lemmas~\ref{lem:holevo}--\ref{lem:abel}) & 96 & $\Psi(I_n)=I_n$, $\Psi(\Omega)=\widetilde{\Omega}$; doubly stochastic $M$; deficit~\eqref{eq:exact-kyfan-deficit} & 0 \\
+S5 (Main Theorem) & 144 & Ky~Fan $k=1\dots n$, Schatten $p\in\{1, \frac{3}{2}, 2, 3, 4, \infty\}$, $m=2$ eq.~\eqref{eq:conj-m2} & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Open extensions.}
+Two natural directions posed alongside Conjecture~1 remain open beyond the scope of the present note:
+\begin{enumerate}
+  \item \emph{Determinantal inequality for $m \ge 3$:} In eq.~(46) of~\cite{bhatia2019wasserstein}, Bhatia, Jain, and Lim proved $\det \Omega(w; A_1, A_2) \le \det Q_{1/2}(w; A_1, A_2)$ for $m = 2$ and asked whether $\det \Omega \le \det Q_{1/2}$ (equivalently reverse log-majorization) holds for $m \ge 3$. Since $\Psi$ is bistochastic with $\Psi(\Omega) = \widetilde{\Omega}$, concave Jensen inequality yields $\det \Omega \le \det \widetilde{\Omega}$, whereas $Q_{1/2} \preceq \widetilde{\Omega}$ goes in the opposite direction ($\det Q_{1/2} \le \det \widetilde{\Omega}$), so decoupling at $\widetilde{\Omega}$ does not settle $\det \Omega \le \det Q_{1/2}$.
+  \item \emph{Infinite-dimensional positive operators and Gaussian covariance operators:} Extending Theorem~\ref{thm:main} to positive trace-class plus scalar-shift covariance operators on a separable Hilbert space would connect the Holevo tight-frame construction of Lemma~\ref{lem:holevo} to quantum Gaussian state barycenters~\cite{bhatia2019bures}; our Lean~4 formalization is scoped strictly to finite-dimensional complex matrices.
+\end{enumerate}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}
